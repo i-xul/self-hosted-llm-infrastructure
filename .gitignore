@@ -1,4 +1,3 @@
-@'
 # Windows
 Thumbs.db
 Desktop.ini
@@ -37,4 +36,3 @@ tmp/
 *.bin
 models/
 datasets/
-'@ | Set-Content .gitignore

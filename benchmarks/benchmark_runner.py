@@ -98,10 +98,12 @@ def get_engine_results_dir(
         return RESULTS_DIR / safe_path_component(model)
 
     if engine == "llama.cpp":
+        model_name = model[:-5] if model.lower().endswith(".gguf") else model
+
         return (
             RESULTS_DIR
             / "llama.cpp"
-            / safe_path_component(model)
+            / safe_path_component(model_name)
         )
 
     raise ValueError(f"Unsupported inference engine: {engine}")
