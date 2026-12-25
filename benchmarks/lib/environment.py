@@ -87,3 +87,86 @@ def collect_environment_metadata(
             "context_length": context_length,
         },
     }
+
+
+def collect_llama_cpp_environment_metadata(
+    *,
+    api_url: str,
+    model: str,
+    timeout: int,
+) -> dict[str, Any]:
+    """Collect system and llama.cpp server metadata."""
+
+    import json
+    import urllib.error
+    import urllib.request
+    from urllib.parse import urlsplit, urlunsplit
+
+    parsed_url = urlsplit(api_url)
+
+    if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+        raise ValueError("Invalid llama.cpp API URL.")
+
+    base_url = urlunsplit(
+        (parsed_url.scheme, parsed_url.netloc, "", "", "")
+    )
+
+    request = urllib.request.Request(
+        f"{base_url}/v1/models",
+        headers={"Accept": "application/json"},
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            model_data = json.load(response)
+
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(
+            f"llama.cpp returned HTTP {error.code}."
+        ) from error
+
+    except urllib.error.URLError as error:
+        raise RuntimeError(
+            f"Could not connect to llama.cpp at {base_url}."
+        ) from error
+
+    models = model_data.get("data", [])
+
+    if not models:
+        raise RuntimeError("llama.cpp returned no model metadata.")
+
+    selected_model = next(
+        (
+            item
+            for item in models
+            if item.get("id") == model
+            or item.get("id", "").endswith(model)
+        ),
+        models[0],
+    )
+
+    metadata = selected_model.get("meta") or {}
+
+    return {
+        "operating_system": platform.platform(),
+        "python_version": sys.version.split()[0],
+        "python_implementation": platform.python_implementation(),
+        "machine_architecture": platform.machine(),
+        "inference_engine": "llama.cpp",
+        "ollama_version": None,
+        "llama_cpp_version": None,
+        "model": {
+            "name": model,
+            "format": "GGUF",
+            "family": None,
+            "families": [],
+            "parameter_size": (
+                f"{metadata['n_params'] / 1_000_000_000:.2f}B"
+                if isinstance(metadata.get("n_params"), (int, float))
+                else None
+            ),
+            "quantization_level": metadata.get("ftype"),
+            "context_length": metadata.get("n_ctx"),
+        },
+        "llama_cpp_model_metadata": metadata,
+    }

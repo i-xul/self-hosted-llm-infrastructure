@@ -45,6 +45,17 @@ TEMPERATURE = 0
 SEED = 42
 
 
+def optional_nanoseconds_to_seconds(
+    value: int | float | None,
+) -> float | None:
+    """Convert nanoseconds to seconds while preserving missing values."""
+
+    if value is None:
+        return None
+
+    return round(nanoseconds_to_seconds(value), 3)
+
+
 # =============================================================================
 # Individual result normalization
 # =============================================================================
@@ -88,23 +99,19 @@ def build_result_record(
         "thinking": result.get("thinking", ""),
         "done_reason": result.get("done_reason"),
         "metrics": {
-            "total_duration_seconds": round(
-                nanoseconds_to_seconds(result.get("total_duration")),
-                3,
+            "total_duration_seconds": optional_nanoseconds_to_seconds(
+                result.get("total_duration")
             ),
-            "load_duration_seconds": round(
-                nanoseconds_to_seconds(result.get("load_duration")),
-                3,
+            "load_duration_seconds": optional_nanoseconds_to_seconds(
+                result.get("load_duration")
             ),
             "prompt_eval_count": result.get("prompt_eval_count"),
-            "prompt_eval_duration_seconds": round(
-                nanoseconds_to_seconds(result.get("prompt_eval_duration")),
-                3,
+            "prompt_eval_duration_seconds": optional_nanoseconds_to_seconds(
+                result.get("prompt_eval_duration")
             ),
             "eval_count": result.get("eval_count"),
-            "eval_duration_seconds": round(
-                nanoseconds_to_seconds(result.get("eval_duration")),
-                3,
+            "eval_duration_seconds": optional_nanoseconds_to_seconds(
+                result.get("eval_duration")
             ),
             "tokens_per_second": (
                 round(tokens_per_second, 2)

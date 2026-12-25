@@ -36,7 +36,11 @@ from pathlib import Path
 from typing import Any
 
 from lib.api import DEFAULT_API_URL, call_ollama, detect_run_type
-from lib.environment import collect_environment_metadata
+from lib.llama_cpp import DEFAULT_LLAMA_CPP_API_URL, call_llama_cpp
+from lib.environment import (
+    collect_environment_metadata,
+    collect_llama_cpp_environment_metadata,
+)
 from lib.prompts import list_prompt_paths, read_prompt, resolve_prompt_path
 from lib.resources import ResourceSampler
 from lib.reports import (
@@ -59,6 +63,48 @@ from lib.utils import RESULTS_DIR, safe_path_component
 # =============================================================================
 
 DEFAULT_MODEL = "qwen3:8b"
+DEFAULT_LLAMA_CPP_MODEL = "Qwen3-8B-Q4_K_M.gguf"
+
+
+def resolve_engine_configuration(
+    args: argparse.Namespace,
+) -> tuple[str, str]:
+    """Resolve the model name and API endpoint for the selected engine."""
+
+    if args.engine == "llama.cpp":
+        model = (
+            DEFAULT_LLAMA_CPP_MODEL
+            if args.model == DEFAULT_MODEL
+            else args.model
+        )
+
+        api_url = args.api_url or DEFAULT_LLAMA_CPP_API_URL
+
+    else:
+        model = args.model
+        api_url = args.api_url or DEFAULT_API_URL
+
+    return model, api_url
+
+
+def get_engine_results_dir(
+    *,
+    engine: str,
+    model: str,
+) -> Path:
+    """Return the results directory without moving legacy Ollama data."""
+
+    if engine == "ollama":
+        return RESULTS_DIR / safe_path_component(model)
+
+    if engine == "llama.cpp":
+        return (
+            RESULTS_DIR
+            / "llama.cpp"
+            / safe_path_component(model)
+        )
+
+    raise ValueError(f"Unsupported inference engine: {engine}")
 
 
 # =============================================================================
@@ -73,7 +119,7 @@ def parse_arguments() -> argparse.Namespace:
     """
 
     parser = argparse.ArgumentParser(
-        description="Run benchmark prompts against a local Ollama model."
+        description="Run benchmark prompts against a local Ollama or llama.cpp model.",
     )
 
     parser.add_argument(
@@ -90,9 +136,16 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--engine",
+        choices=("ollama", "llama.cpp"),
+        default="ollama",
+        help="Inference engine. Default: ollama",
+    )
+
+    parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help=f"Ollama model name. Default: {DEFAULT_MODEL}",
+        help="Model name. Default: qwen3:8b (Ollama) or Qwen3-8B-Q4_K_M.gguf (llama.cpp)",
     )
 
     parser.add_argument(
@@ -111,8 +164,8 @@ def parse_arguments() -> argparse.Namespace:
 
     parser.add_argument(
         "--api-url",
-        default=DEFAULT_API_URL,
-        help=f"Ollama generate endpoint. Default: {DEFAULT_API_URL}",
+        default=None,
+        help="Inference engine API endpoint. Defaults depend on the selected engine.",
     )
 
     parser.add_argument(
@@ -162,6 +215,7 @@ def select_prompt_paths(args: argparse.Namespace) -> list[Path]:
 
 def run_single_benchmark(
     *,
+    engine: str,
     prompt_name: str,
     prompt_text: str,
     model: str,
@@ -177,11 +231,16 @@ def run_single_benchmark(
     Execute one benchmark request and write its individual result files.
     """
 
-    run_type = detect_run_type(
-        generate_api_url=api_url,
-        model=model,
-        timeout=timeout,
-    )
+    if engine == "llama.cpp":
+        # The running llama-server already has the model loaded.
+        # Model startup and cold-load time are not measured here.
+        run_type = "warm"
+    else:
+        run_type = detect_run_type(
+            generate_api_url=api_url,
+            model=model,
+            timeout=timeout,
+        )
 
     print()
     print(f"Run {run_number}/{total_runs}")
@@ -202,13 +261,22 @@ def run_single_benchmark(
         print(f"Warning: resource monitoring could not be started: {error}")
 
     try:
-        result = call_ollama(
-            api_url=api_url,
-            model=model,
-            prompt=prompt_text,
-            think_enabled=think_enabled,
-            timeout=timeout,
-        )
+        if engine == "llama.cpp":
+            result = call_llama_cpp(
+                api_url=api_url,
+                model=model,
+                prompt=prompt_text,
+                think_enabled=think_enabled,
+                timeout=timeout,
+            )
+        else:
+            result = call_ollama(
+                api_url=api_url,
+                model=model,
+                prompt=prompt_text,
+                think_enabled=think_enabled,
+                timeout=timeout,
+            )
     finally:
         if resource_monitoring_started:
             try:
@@ -230,7 +298,10 @@ def run_single_benchmark(
         resources=resource_data,
     )
 
-    model_dir = RESULTS_DIR / safe_path_component(model)
+    model_dir = get_engine_results_dir(
+        engine=engine,
+        model=model,
+    )
     model_dir.mkdir(parents=True, exist_ok=True)
 
     think_label = "on" if think_enabled else "off"
@@ -247,7 +318,12 @@ def run_single_benchmark(
 
     print("Benchmark completed.")
     print(f"Run type: {run_type}")
-    print(f"Total duration: {metrics['total_duration_seconds']} s")
+    total_duration = metrics["total_duration_seconds"]
+
+    if total_duration is None:
+        print("Total duration: N/A")
+    else:
+        print(f"Total duration: {total_duration} s")
     print(f"Generated tokens: {metrics['eval_count']}")
     print(f"Generation speed: {metrics['tokens_per_second']} tokens/s")
     print(f"JSON result: {json_path}")
@@ -262,6 +338,7 @@ def run_single_benchmark(
 
 def run_prompt_batch(
     *,
+    engine: str,
     prompt_path: Path,
     model: str,
     think_enabled: bool,
@@ -287,6 +364,7 @@ def run_prompt_batch(
 
     for run_number in range(1, repeat + 1):
         record = run_single_benchmark(
+            engine=engine,
             prompt_name=prompt_path.name,
             prompt_text=prompt_text,
             model=model,
@@ -303,7 +381,10 @@ def run_prompt_batch(
     summary = build_summary_record(records)
 
     if repeat > 1:
-        model_dir = RESULTS_DIR / safe_path_component(model)
+        model_dir = get_engine_results_dir(
+            engine=engine,
+            model=model,
+        )
         think_label = "on" if think_enabled else "off"
 
         summary_base = model_dir / (
@@ -335,15 +416,32 @@ def main() -> int:
         batch_timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         think_enabled = args.think == "on"
 
-        environment = collect_environment_metadata(
-            generate_api_url=args.api_url,
-            model=args.model,
-            timeout=args.timeout,
-        )
+        model, api_url = resolve_engine_configuration(args)
+
+        if args.engine == "llama.cpp":
+            environment = collect_llama_cpp_environment_metadata(
+                api_url=api_url,
+                model=model,
+                timeout=args.timeout,
+            )
+        else:
+            environment = collect_environment_metadata(
+                generate_api_url=api_url,
+                model=model,
+                timeout=args.timeout,
+            )
 
         print("Environment metadata collected.")
         print(f"Python: {environment['python_version']}")
-        print(f"Ollama: {environment['ollama_version']}")
+        print(f"Inference engine: {args.engine}")
+
+        if args.engine == "ollama":
+            print(f"Ollama: {environment['ollama_version']}")
+        else:
+            print(
+                "llama.cpp model: "
+                f"{environment['model']['name']}"
+            )
         print(
             "Model: "
             f"{environment['model']['parameter_size']} "
@@ -355,11 +453,12 @@ def main() -> int:
 
         for prompt_path in prompt_paths:
             records, summary = run_prompt_batch(
+                engine=args.engine,
                 prompt_path=prompt_path,
-                model=args.model,
+                model=model,
                 think_enabled=think_enabled,
                 repeat=args.repeat,
-                api_url=args.api_url,
+                api_url=api_url,
                 timeout=args.timeout,
                 batch_timestamp=batch_timestamp,
                 environment=environment,
@@ -374,7 +473,10 @@ def main() -> int:
                 prompt_summaries=prompt_summaries,
             )
 
-            model_dir = RESULTS_DIR / safe_path_component(args.model)
+            model_dir = get_engine_results_dir(
+                engine=args.engine,
+                model=model,
+            )
             think_label = "on" if think_enabled else "off"
 
             master_base = model_dir / (

@@ -52,29 +52,54 @@ def _write_json(data: dict[str, Any], output_base: Path) -> Path:
     return output_path
 
 
+def _format_metric(
+    value: Any,
+    unit: str = "",
+) -> str:
+    """Format a benchmark metric, including unavailable measurements."""
+
+    if value is None:
+        return "N/A"
+
+    return f"{value}{unit}"
+
+
 def _environment_markdown(environment: dict[str, Any]) -> str:
-    """
-    Render environment and model metadata as a Markdown table.
-    """
+    """Render environment and inference-engine metadata."""
 
     model = environment.get("model", {})
     families = ", ".join(model.get("families") or []) or "N/A"
+
+    engine = environment.get("inference_engine", "ollama")
+
+    version_label = (
+        "Ollama version"
+        if engine == "ollama"
+        else "llama.cpp version"
+    )
+
+    version_value = (
+        environment.get("ollama_version")
+        if engine == "ollama"
+        else environment.get("llama_cpp_version")
+    )
 
     return (
         "## Environment\n\n"
         "| Item | Value |\n"
         "|---|---|\n"
+        f"| Inference engine | `{engine}` |\n"
         f'| Operating system | `{environment.get("operating_system")}` |\n'
         f'| Machine architecture | `{environment.get("machine_architecture")}` |\n'
         f'| Python version | `{environment.get("python_version")}` |\n'
         f'| Python implementation | `{environment.get("python_implementation")}` |\n'
-        f'| Ollama version | `{environment.get("ollama_version")}` |\n'
-        f'| Model format | `{model.get("format")}` |\n'
-        f'| Model family | `{model.get("family")}` |\n'
-        f'| Model families | `{families}` |\n'
-        f'| Parameter size | `{model.get("parameter_size")}` |\n'
-        f'| Quantization | `{model.get("quantization_level")}` |\n'
-        f'| Model context length | `{model.get("context_length")}` |\n\n'
+        f"| {version_label} | `{_format_metric(version_value)}` |\n"
+        f'| Model format | `{_format_metric(model.get("format"))}` |\n'
+        f'| Model family | `{_format_metric(model.get("family"))}` |\n'
+        f"| Model families | `{families}` |\n"
+        f'| Parameter size | `{_format_metric(model.get("parameter_size"))}` |\n'
+        f'| Quantization | `{_format_metric(model.get("quantization_level"))}` |\n'
+        f'| Model context length | `{_format_metric(model.get("context_length"))}` |\n\n'
     )
 
 
@@ -223,14 +248,13 @@ def write_markdown_result(
         + "## Metrics\n\n"
         "| Metric | Value |\n"
         "|---|---:|\n"
-        f'| Total duration | {metrics["total_duration_seconds"]} s |\n'
-        f'| Model load duration | {metrics["load_duration_seconds"]} s |\n'
-        f'| Prompt tokens | {metrics["prompt_eval_count"]} |\n'
-        f'| Prompt evaluation duration | '
-        f'{metrics["prompt_eval_duration_seconds"]} s |\n'
-        f'| Generated tokens | {metrics["eval_count"]} |\n'
-        f'| Generation duration | {metrics["eval_duration_seconds"]} s |\n'
-        f'| Generation speed | {metrics["tokens_per_second"]} tokens/s |\n\n'
+        f'| Total duration | {_format_metric(metrics["total_duration_seconds"], " s")} |\n'
+        f'| Model load duration | {_format_metric(metrics["load_duration_seconds"], " s")} |\n'
+        f'| Prompt tokens | {_format_metric(metrics["prompt_eval_count"])} |\n'
+        f'| Prompt evaluation duration | {_format_metric(metrics["prompt_eval_duration_seconds"], " s")} |\n'
+        f'| Generated tokens | {_format_metric(metrics["eval_count"])} |\n'
+        f'| Generation duration | {_format_metric(metrics["eval_duration_seconds"], " s")} |\n'
+        f'| Generation speed | {_format_metric(metrics["tokens_per_second"], " tokens/s")} |\n\n'
         + _resource_usage_markdown(record.get("resources"))
         + "## Prompt\n\n"
         "```text\n"
