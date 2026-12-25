@@ -207,6 +207,45 @@ def _resource_statistics_markdown(
     )
 
 
+def _controlled_report(record: dict[str, Any]) -> str:
+    if record.get("benchmark_mode") != "controlled":
+        return ""
+    data = record["controlled_metadata"]
+    return (
+        "## Controlled Benchmark\n\n"
+        f'- Prompt SHA256: `{data["prompt_sha256"]}`\n'
+        f'- Completion status: `{record["completion_status"]}`\n'
+        f'- Finish reason: `{record["done_reason"]}`\n'
+        f'- Client duration: {_format_metric(record["metrics"].get("client_duration_seconds"), " s")}\n'
+        f'- Requested context: {data.get("requested_context_size")}\n'
+        f'- Requested generation limit: {data.get("requested_max_tokens")}\n\n'
+        "Requested sampling parameters:\n\n"
+        "```json\n"
+        + json.dumps(data.get("requested_parameters"), indent=2)
+        + "\n```\n\n"
+    )
+
+
+def _controlled_summary_report(summary: dict[str, Any]) -> str:
+    if summary.get("benchmark_mode") != "controlled":
+        return ""
+    stats = summary["statistics"]["client_duration_seconds"]
+    lines = [
+        "## Controlled Benchmark Summary",
+        "",
+        f'- Complete answers: {summary["complete_answer_count"]}',
+        f'- Incomplete answers: {summary["incomplete_answer_count"]}',
+        f'- Mean client duration (all runs): {_format_metric(stats["mean"], " s")}',
+        "",
+    ]
+    for row in summary.get("runs", []):
+        lines.append(
+            f'- Run {row["run_number"]}: {row["completion_status"]}, '
+            f'{_format_metric(row["client_duration_seconds"], " s")}'
+        )
+    return "\n".join(lines) + "\n\n"
+
+
 def write_markdown_result(
     record: dict[str, Any],
     output_base: Path,
@@ -219,7 +258,7 @@ def write_markdown_result(
     thinking_label = "on" if record["think_enabled"] else "off"
     thinking_section = ""
 
-    if record["think_enabled"]:
+    if record["think_enabled"] or record.get("thinking"):
         thinking_text = record["thinking"].strip()
 
         thinking_section = (
@@ -255,6 +294,7 @@ def write_markdown_result(
         f'| Generated tokens | {_format_metric(metrics["eval_count"])} |\n'
         f'| Generation duration | {_format_metric(metrics["eval_duration_seconds"], " s")} |\n'
         f'| Generation speed | {_format_metric(metrics["tokens_per_second"], " tokens/s")} |\n\n'
+        + _controlled_report(record)
         + _resource_usage_markdown(record.get("resources"))
         + "## Prompt\n\n"
         "```text\n"
@@ -299,12 +339,12 @@ def write_summary_markdown(
     think_label = "on" if summary["think_enabled"] else "off"
 
     run_rows = "\n".join(
-        "| {run_number} | {run_type} | {total} s | {load} s | "
+        "| {run_number} | {run_type} | {total} | {load} | "
         "{tokens} | {speed} tok/s |".format(
             run_number=run["run_number"],
             run_type=run["run_type"],
-            total=run["total_duration_seconds"],
-            load=run["load_duration_seconds"],
+            total=_format_metric(run["total_duration_seconds"], " s"),
+            load=_format_metric(run["load_duration_seconds"], " s"),
             tokens=run["generated_tokens"],
             speed=run["tokens_per_second"],
         )
@@ -323,6 +363,7 @@ def write_summary_markdown(
         f'| Cold runs | `{summary["cold_run_count"]}` |\n'
         f'| Warm runs | `{summary["warm_run_count"]}` |\n\n'
         + _environment_markdown(summary["environment"])
+        + _controlled_summary_report(summary)
         + "## Aggregate Statistics\n\n"
         "| Metric | Mean | Median | Minimum | Maximum |\n"
         "|---|---:|---:|---:|---:|\n"
@@ -419,6 +460,7 @@ def write_master_summary_markdown(
         f'| Cold runs | `{summary["cold_run_count"]}` |\n'
         f'| Warm runs | `{summary["warm_run_count"]}` |\n\n'
         + _environment_markdown(summary["environment"])
+        + _controlled_summary_report(summary)
         + "## Overall Statistics\n\n"
         "| Metric | Mean | Median | Minimum | Maximum |\n"
         "|---|---:|---:|---:|---:|\n"

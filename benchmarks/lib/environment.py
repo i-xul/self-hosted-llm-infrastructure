@@ -94,6 +94,7 @@ def collect_llama_cpp_environment_metadata(
     api_url: str,
     model: str,
     timeout: int,
+    strict_selection: bool = False,
 ) -> dict[str, Any]:
     """Collect system and llama.cpp server metadata."""
 
@@ -145,6 +146,15 @@ def collect_llama_cpp_environment_metadata(
         models[0],
     )
 
+    if strict_selection:
+        if len(models) != 1:
+            raise ValueError("Controlled mode requires a single loaded llama.cpp model.")
+        actual_id = str(models[0].get("id", ""))
+        actual_name = actual_id.replace(chr(92), "/").rsplit("/", 1)[-1]
+        if actual_id != model and actual_name.lower() != model.lower():
+            raise ValueError(f"Unexpected loaded llama.cpp model: {actual_id}")
+        selected_model = models[0]
+
     metadata = selected_model.get("meta") or {}
 
     return {
@@ -169,4 +179,5 @@ def collect_llama_cpp_environment_metadata(
             "context_length": metadata.get("n_ctx"),
         },
         "llama_cpp_model_metadata": metadata,
+        "llama_cpp_model_id": selected_model.get("id"),
     }

@@ -36,6 +36,11 @@ from pathlib import Path
 from typing import Any
 
 from lib.api import DEFAULT_API_URL, call_ollama, detect_run_type
+from lib.controlled import (
+    DEFAULT_OLLAMA_RAW_URL,
+    DEFAULT_LLAMA_CPP_RAW_URL,
+    call_controlled,
+)
 from lib.llama_cpp import DEFAULT_LLAMA_CPP_API_URL, call_llama_cpp
 from lib.environment import (
     collect_environment_metadata,
@@ -84,6 +89,14 @@ def resolve_engine_configuration(
         model = args.model
         api_url = args.api_url or DEFAULT_API_URL
 
+    if getattr(args, "mode", "native") == "controlled":
+        default_url = (
+            DEFAULT_LLAMA_CPP_RAW_URL
+            if args.engine == "llama.cpp"
+            else DEFAULT_OLLAMA_RAW_URL
+        )
+        api_url = args.api_url or default_url
+
     return model, api_url
 
 
@@ -91,8 +104,17 @@ def get_engine_results_dir(
     *,
     engine: str,
     model: str,
+    mode: str = "native",
 ) -> Path:
-    """Return the results directory without moving legacy Ollama data."""
+    """Keep controlled results separate from native benchmarks."""
+
+    if engine not in ("ollama", "llama.cpp"):
+        raise ValueError(f"Unsupported inference engine: {engine}")
+    if mode == "controlled":
+        name = model[:-5] if model.lower().endswith(".gguf") else model
+        return RESULTS_DIR / "controlled" / engine / safe_path_component(name)
+    if mode != "native":
+        raise ValueError(f"Unsupported benchmark mode: {mode}")
 
     if engine == "ollama":
         return RESULTS_DIR / safe_path_component(model)
@@ -145,6 +167,13 @@ def parse_arguments() -> argparse.Namespace:
     )
 
     parser.add_argument(
+        "--mode",
+        choices=("native", "controlled"),
+        default="native",
+        help="Native API or controlled Qwen3 ChatML benchmark. Default: native",
+    )
+
+    parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
         help="Model name. Default: qwen3:8b (Ollama) or Qwen3-8B-Q4_K_M.gguf (llama.cpp)",
@@ -185,6 +214,9 @@ def validate_arguments(args: argparse.Namespace) -> None:
     Validate argument values and mutually exclusive prompt-selection modes.
     """
 
+    if getattr(args, "mode", "native") == "controlled" and args.run_all:
+        raise ValueError("Controlled mode currently requires one named prompt.")
+
     if args.repeat < 1:
         raise ValueError("--repeat must be at least 1.")
 
@@ -218,6 +250,7 @@ def select_prompt_paths(args: argparse.Namespace) -> list[Path]:
 def run_single_benchmark(
     *,
     engine: str,
+    mode: str = "native",
     prompt_name: str,
     prompt_text: str,
     model: str,
@@ -246,6 +279,7 @@ def run_single_benchmark(
 
     print()
     print(f"Run {run_number}/{total_runs}")
+    print(f"Benchmark mode: {mode}")
     print(f"Model: {model}")
     print(f"Prompt: {prompt_name}")
     print(f"Thinking: {'on' if think_enabled else 'off'}")
@@ -263,7 +297,16 @@ def run_single_benchmark(
         print(f"Warning: resource monitoring could not be started: {error}")
 
     try:
-        if engine == "llama.cpp":
+        if mode == "controlled":
+            result = call_controlled(
+                engine=engine,
+                api_url=api_url,
+                model=model,
+                prompt=prompt_text,
+                think_enabled=think_enabled,
+                timeout=timeout,
+            )
+        elif engine == "llama.cpp":
             result = call_llama_cpp(
                 api_url=api_url,
                 model=model,
@@ -302,6 +345,7 @@ def run_single_benchmark(
 
     model_dir = get_engine_results_dir(
         engine=engine,
+        mode=mode,
         model=model,
     )
     model_dir.mkdir(parents=True, exist_ok=True)
@@ -326,6 +370,9 @@ def run_single_benchmark(
         print("Total duration: N/A")
     else:
         print(f"Total duration: {total_duration} s")
+    if mode == "controlled":
+        print(f"Client duration: {metrics['client_duration_seconds']} s")
+        print(f"Completion status: {record['completion_status']}")
     print(f"Generated tokens: {metrics['eval_count']}")
     print(f"Generation speed: {metrics['tokens_per_second']} tokens/s")
     print(f"JSON result: {json_path}")
@@ -341,6 +388,7 @@ def run_single_benchmark(
 def run_prompt_batch(
     *,
     engine: str,
+    mode: str = "native",
     prompt_path: Path,
     model: str,
     think_enabled: bool,
@@ -367,6 +415,7 @@ def run_prompt_batch(
     for run_number in range(1, repeat + 1):
         record = run_single_benchmark(
             engine=engine,
+            mode=mode,
             prompt_name=prompt_path.name,
             prompt_text=prompt_text,
             model=model,
@@ -385,6 +434,7 @@ def run_prompt_batch(
     if repeat > 1:
         model_dir = get_engine_results_dir(
             engine=engine,
+            mode=mode,
             model=model,
         )
         think_label = "on" if think_enabled else "off"
@@ -420,11 +470,17 @@ def main() -> int:
 
         model, api_url = resolve_engine_configuration(args)
 
+        if args.mode == "controlled":
+            expected = DEFAULT_LLAMA_CPP_MODEL if args.engine == "llama.cpp" else DEFAULT_MODEL
+            if model != expected:
+                raise ValueError(f"Controlled mode currently supports {expected} only.")
+
         if args.engine == "llama.cpp":
             environment = collect_llama_cpp_environment_metadata(
                 api_url=api_url,
                 model=model,
                 timeout=args.timeout,
+                strict_selection=args.mode == "controlled",
             )
         else:
             environment = collect_environment_metadata(
@@ -432,6 +488,15 @@ def main() -> int:
                 model=model,
                 timeout=args.timeout,
             )
+
+        environment["inference_engine"] = args.engine
+        if args.mode == "controlled":
+            meta = environment["model"]
+            if args.engine == "llama.cpp":
+                if meta["context_length"] != 4096 or meta["quantization_level"] != "Q4_K - Medium":
+                    raise ValueError("Controlled llama.cpp requires 4096 context and Q4_K_M.")
+            elif meta["family"] != "qwen3" or meta["quantization_level"] != "Q4_K_M":
+                raise ValueError("Controlled Ollama requires Qwen3 Q4_K_M.")
 
         print("Environment metadata collected.")
         print(f"Python: {environment['python_version']}")
@@ -456,6 +521,7 @@ def main() -> int:
         for prompt_path in prompt_paths:
             records, summary = run_prompt_batch(
                 engine=args.engine,
+                mode=args.mode,
                 prompt_path=prompt_path,
                 model=model,
                 think_enabled=think_enabled,
@@ -477,6 +543,7 @@ def main() -> int:
 
             model_dir = get_engine_results_dir(
                 engine=args.engine,
+                mode=args.mode,
                 model=model,
             )
             think_label = "on" if think_enabled else "off"

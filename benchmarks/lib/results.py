@@ -80,7 +80,7 @@ def build_result_record(
 
     tokens_per_second = calculate_tokens_per_second(result)
 
-    return {
+    record = {
         "benchmark_timestamp": datetime.now().astimezone().isoformat(),
         "batch_timestamp": batch_timestamp,
         "run_number": run_number,
@@ -120,6 +120,56 @@ def build_result_record(
             ),
         },
     }
+
+
+    record["benchmark_mode"] = "native"
+    record["inference_engine"] = environment.get("inference_engine", "ollama")
+    if "llama_cpp_metadata" in result:
+        record["llama_cpp_metadata"] = result["llama_cpp_metadata"]
+
+    controlled = result.get("controlled_metadata")
+    if controlled is not None:
+        record["benchmark_mode"] = "controlled"
+        record["controlled_metadata"] = controlled
+        record["metrics"]["client_duration_seconds"] = optional_nanoseconds_to_seconds(
+            controlled.get("client_duration_ns")
+        )
+        raw = result.get("response") or ""
+        thinking = result.get("thinking") or ""
+        response = raw.strip()
+        record["raw_response"] = raw
+        record["raw_thinking"] = thinking
+        unclosed = False
+
+        if response.startswith("<think>"):
+            body = response[len("<think>"):]
+            if "</think>" in body:
+                reasoning, response = body.split("</think>", 1)
+            else:
+                reasoning, response = body, ""
+                unclosed = True
+            thinking = "\n".join(part for part in (thinking, reasoning.strip()) if part)
+        elif think_enabled and not thinking and "</think>" in response:
+            thinking, response = response.split("</think>", 1)
+
+        record["thinking"] = thinking.strip()
+        record["response"] = response.strip()
+        reason = str(result.get("done_reason") or "").lower()
+        truncated = bool((result.get("llama_cpp_metadata") or {}).get("truncated"))
+        if reason in ("length", "limit", "max_tokens", "context_length") or truncated:
+            status = "generation_limit"
+        elif unclosed:
+            status = "unfinished_thinking"
+        elif not record["response"]:
+            status = "empty_answer"
+        elif not result.get("done") or reason not in ("stop", "eos", "word", "eog", "end_turn"):
+            status = "unknown_completion"
+        else:
+            status = "complete"
+        record["completion_status"] = status
+        record["answer_complete"] = status == "complete"
+
+    return record
 
 
 # =============================================================================
@@ -242,7 +292,7 @@ def build_summary_record(
 
     first = records[0]
 
-    return {
+    summary = {
         "summary_timestamp": datetime.now().astimezone().isoformat(),
         "batch_timestamp": first["batch_timestamp"],
         "model": first["model"],
@@ -282,6 +332,28 @@ def build_summary_record(
     }
 
 
+    _add_mode_summary(summary, records)
+    for row, record in zip(summary["runs"], records):
+        if record.get("benchmark_mode") == "controlled":
+            row["completion_status"] = record["completion_status"]
+            row["client_duration_seconds"] = record["metrics"]["client_duration_seconds"]
+            row["prompt_sha256"] = record["controlled_metadata"]["prompt_sha256"]
+    return summary
+
+
+def _add_mode_summary(summary, records):
+    first = records[0]
+    summary["benchmark_mode"] = first.get("benchmark_mode", "native")
+    summary["inference_engine"] = first.get("inference_engine", "ollama")
+    if summary["benchmark_mode"] == "controlled":
+        complete = sum(record["answer_complete"] for record in records)
+        summary["complete_answer_count"] = complete
+        summary["incomplete_answer_count"] = len(records) - complete
+        summary["statistics"]["client_duration_seconds"] = summarize_numeric_values(
+            [record["metrics"]["client_duration_seconds"] for record in records]
+        )
+
+
 # =============================================================================
 # All-prompts master summaries
 # =============================================================================
@@ -302,7 +374,7 @@ def build_master_summary_record(
 
     first = records[0]
 
-    return {
+    summary = {
         "summary_timestamp": datetime.now().astimezone().isoformat(),
         "batch_timestamp": first["batch_timestamp"],
         "model": first["model"],
@@ -342,3 +414,6 @@ def build_master_summary_record(
             for summary in prompt_summaries
         ],
     }
+
+    _add_mode_summary(summary, records)
+    return summary
