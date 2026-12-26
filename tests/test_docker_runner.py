@@ -4,6 +4,8 @@ import unittest
 
 from unittest.mock import patch
 
+from workbench.process_limits import OutputLimitExceeded
+
 from workbench.docker_runner import (
     DEFAULT_IMAGE_ID,
     DockerRunner,
@@ -43,6 +45,7 @@ class DockerRunnerTests(unittest.TestCase):
         expected = {
             "--network": "none",
             "--pull": "never",
+            "--log-driver": "none",
             "--cap-drop": "ALL",
             "--security-opt": "no-new-privileges:true",
             "--user": "65532:65532",
@@ -140,26 +143,51 @@ class DockerRunnerTests(unittest.TestCase):
         execute.assert_called_once()
 
     @patch("workbench.docker_runner.subprocess.run")
-    def test_timeout_triggers_cleanup(self, run):
-        run.side_effect = [
-            subprocess.TimeoutExpired(
-                cmd=["docker", "run"],
-                timeout=45,
-            ),
-            subprocess.CompletedProcess(
-                args=["docker", "rm"],
-                returncode=0,
-                stdout="removed",
-                stderr="",
-            ),
-        ]
+    @patch("workbench.docker_runner.run_bounded")
+    def test_timeout_triggers_cleanup(self, bounded, run):
+        bounded.side_effect = subprocess.TimeoutExpired(
+            cmd=["docker", "run"],
+            timeout=45,
+        )
+
+        run.return_value = subprocess.CompletedProcess(
+            args=["docker", "rm"],
+            returncode=0,
+            stdout="removed",
+            stderr="",
+        )
 
         with self.assertRaisesRegex(RuntimeError, "timed out"):
             DockerRunner()._execute("candidate", "tests")
 
-        self.assertEqual(run.call_count, 2)
+        cleanup = run.call_args.args[0]
 
-        cleanup = run.call_args_list[1].args[0]
+        self.assertEqual(
+            cleanup[:3],
+            ["docker", "rm", "--force"],
+        )
+
+    @patch("workbench.docker_runner.subprocess.run")
+    @patch("workbench.docker_runner.run_bounded")
+    def test_output_limit_triggers_cleanup(self, bounded, run):
+        bounded.side_effect = OutputLimitExceeded(
+            "Output limit exceeded."
+        )
+
+        run.return_value = subprocess.CompletedProcess(
+            args=["docker", "rm"],
+            returncode=0,
+            stdout="removed",
+            stderr="",
+        )
+
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "output limit exceeded",
+        ):
+            DockerRunner()._execute("candidate", "tests")
+
+        cleanup = run.call_args.args[0]
 
         self.assertEqual(
             cleanup[:3],

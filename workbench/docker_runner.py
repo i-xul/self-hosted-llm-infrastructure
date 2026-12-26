@@ -10,6 +10,11 @@ import uuid
 
 from dataclasses import dataclass
 
+from workbench.process_limits import (
+    OutputLimitExceeded,
+    run_bounded,
+)
+
 
 DEFAULT_IMAGE_ID = (
     "sha256:8ecf205d1da0963036b80808e1d91b2a92"
@@ -82,6 +87,7 @@ class DockerRunner:
             "--interactive",
             "--name", name,
             "--pull", "never",
+            "--log-driver", "none",
             "--network", "none",
             "--read-only",
             "--cap-drop", "ALL",
@@ -132,21 +138,22 @@ class DockerRunner:
         name = "coding-workbench-" + uuid.uuid4().hex[:12]
 
         try:
-            return subprocess.run(
+            return run_bounded(
                 self.build_command(name),
-                input=json.dumps({
+                input_text=json.dumps({
                     "candidate": candidate,
                     "acceptance_tests": acceptance_tests,
                 }),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
                 timeout=self.timeout,
-                check=False,
+                max_output_bytes=65536,
             )
 
-        except subprocess.TimeoutExpired as error:
+        except (
+            subprocess.TimeoutExpired,
+            OutputLimitExceeded,
+            RuntimeError,
+        ) as error:
+
             cleanup = subprocess.run(
                 ["docker", "rm", "--force", name],
                 capture_output=True,
@@ -165,8 +172,18 @@ class DockerRunner:
                     f"Container cleanup could not be verified: {name}"
                 ) from error
 
+            if isinstance(error, OutputLimitExceeded):
+                raise RuntimeError(
+                    f"Container output limit exceeded: {name}"
+                ) from error
+
+            if isinstance(error, subprocess.TimeoutExpired):
+                raise RuntimeError(
+                    f"Container execution timed out: {name}"
+                ) from error
+
             raise RuntimeError(
-                f"Container execution timed out: {name}"
+                f"Container execution failed: {name}"
             ) from error
 
     def run_reviewed(
