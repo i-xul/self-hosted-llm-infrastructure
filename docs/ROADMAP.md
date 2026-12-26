@@ -55,14 +55,58 @@ Transform the project from a single-model setup into a reusable local AI laborat
 
 Compare different local inference engines.
 
+### Completed
+
+* [x] Evaluate llama.cpp
+* [x] Compare Ollama and llama.cpp
+* [x] Compare performance
+* [x] Compare memory usage
+* [x] Compare supported features
+* [x] Document architectural differences
+* [x] Implement native and controlled benchmark modes
+* [x] Verify identical model weights and ChatML prompts
+* [x] Compare thinking and non-thinking execution
+* [x] Evaluate reasoning response quality
+* [x] Publish controlled benchmark results
+
+See the [controlled inference engine comparison](../benchmarks/comparisons/ollama-vs-llama.cpp-qwen3-8b.md).
+
+---
+
+# Phase 3A — Local AI Coding Workbench
+
+## Objective
+
+Develop a practical, quality-focused local AI environment for
+software development and HomeLab projects.
+
 ### Planned
 
-* [ ] Evaluate llama.cpp
-* [ ] Compare Ollama and llama.cpp
-* [ ] Compare performance
-* [ ] Compare memory usage
-* [ ] Compare supported features
-* [ ] Document architectural differences
+* [ ] Evaluate local coding assistant interfaces
+* [ ] Establish a sandboxed repository workflow
+* [ ] Evaluate coding-specialized language models
+* [ ] Evaluate larger models within hardware limits
+* [ ] Test repository context handling
+* [ ] Evaluate automated code generation and modification
+* [ ] Run automated acceptance and regression tests
+* [ ] Compare practical coding quality across models
+* [ ] Evaluate integration with local Git and VSCodium
+* [ ] Establish controlled user approval for file changes
+
+### Future Extension — Hybrid AI Orchestration
+
+* [ ] Classify development tasks by complexity
+* [ ] Route suitable tasks to local inference
+* [ ] Detect failed tests and incomplete responses
+* [ ] Evaluate optional escalation to cloud-based models
+* [ ] Require approval before transferring private project data
+* [ ] Monitor quality, latency and resource consumption
+
+Local execution is preferred whenever its output meets the
+required quality and safety standards.
+
+No autonomous commits, pushes or production changes should
+occur without explicit user authorization.
 
 ---
 

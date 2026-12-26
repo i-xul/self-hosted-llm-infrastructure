@@ -265,3 +265,26 @@ Future versions may include:
 ## License
 
 This project is released under the MIT License.
+
+
+## Controlled Inference Engine Comparison
+
+Ollama and direct llama.cpp have been evaluated using identical
+Qwen3 8B Q4_K_M model weights and controlled ChatML prompts.
+
+| Metric | Ollama | llama.cpp |
+|---|---:|---:|
+| Mean generation speed | 88.305 tok/s | 91.417 tok/s |
+| Mean response latency | 6.885 s | 6.953 s |
+| Mean observed GPU VRAM peak | 9.186 GiB | 8.653 GiB |
+
+Both engines remain supported. Thinking mode is disabled by
+default for the tested Qwen3 configuration due to its latency
+overhead and lower completion reliability.
+
+- [Controlled inference engine comparison](benchmarks/comparisons/ollama-vs-llama.cpp-qwen3-8b.md)
+- [Published benchmark dataset](benchmarks/comparisons/data/20261226-qwen3-8b-controlled/README.md)
+
+The next development objective is a local AI coding workbench,
+with quality-driven model selection and optional user-approved
+escalation to cloud-based models.

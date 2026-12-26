@@ -290,3 +290,41 @@ Detailed per-model reasoning observations and preliminary manual scores are main
 The goal is to build a repeatable benchmark suite for self-hosted language models.
 
 The benchmark process should remain stable over time so that new models can be compared against previous results under similar conditions.
+
+
+## Controlled Cross-Engine Benchmarking
+
+The benchmark runner supports two execution modes:
+
+* Native: use the inference engine's native API and formatting.
+* Controlled: use deterministic Qwen3 ChatML formatting and
+  shared requested sampling parameters.
+
+Example commands:
+
+    python benchmarks/benchmark_runner.py finnish --engine ollama --mode controlled --think off --repeat 4
+    python benchmarks/benchmark_runner.py finnish --engine llama.cpp --mode controlled --think off --repeat 4
+
+The llama.cpp server must already be running with the expected
+Qwen3 GGUF model and context configuration.
+
+Controlled comparisons use byte-identical model files,
+verified with SHA256. Prompt SHA256 values are recorded for
+each execution.
+
+The first execution of each prompt is excluded from the warm
+performance comparison. Incomplete generations remain part
+of the reliability and resource-cost evaluation.
+
+Controlled results are stored separately from native results.
+Controlled mode currently supports the configured Qwen3 8B
+models and individual named prompts.
+
+The December 2026 comparison includes 112 generations and
+84 measured warm runs.
+
+- [Detailed comparison](../benchmarks/comparisons/ollama-vs-llama.cpp-qwen3-8b.md)
+- [Published dataset](../benchmarks/comparisons/data/20261226-qwen3-8b-controlled/README.md)
+
+Response correctness, instruction following and successful
+task completion take priority over generation throughput.
