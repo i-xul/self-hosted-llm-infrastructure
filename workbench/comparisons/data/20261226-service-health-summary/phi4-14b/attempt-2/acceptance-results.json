@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "86c1c4baba14d9d459a5b2ffda20b0d9643a97806fa34d1a375db92471e063fc",
+  "execution_environment": "docker",
+  "total_tests": 6,
+  "passed": 5,
+  "failed": 1,
+  "errors": 0,
+  "accepted": false,
+  "exit_code": 1,
+  "test_results": [
+    {
+      "test": "test_case_sensitivity_and_no_mutation",
+      "status": "ok"
+    },
+    {
+      "test": "test_empty_input",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_records",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_update_preserves_state",
+      "status": "ok"
+    },
+    {
+      "test": "test_latest_valid_state",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_trim_and_sort",
+      "status": "ok"
+    }
+  ],
+  "output": "test_case_sensitivity_and_no_mutation (test_acceptance.ServiceHealthAcceptanceTests.test_case_sensitivity_and_no_mutation) ... ok\ntest_empty_input (test_acceptance.ServiceHealthAcceptanceTests.test_empty_input) ... ok\ntest_invalid_records (test_acceptance.ServiceHealthAcceptanceTests.test_invalid_records) ... ok\ntest_invalid_update_preserves_state (test_acceptance.ServiceHealthAcceptanceTests.test_invalid_update_preserves_state) ... ok\ntest_latest_valid_state (test_acceptance.ServiceHealthAcceptanceTests.test_latest_valid_state) ... FAIL\ntest_trim_and_sort (test_acceptance.ServiceHealthAcceptanceTests.test_trim_and_sort) ... ok\n\n======================================================================\nFAIL: test_latest_valid_state (test_acceptance.ServiceHealthAcceptanceTests.test_latest_valid_state)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 27, in test_latest_valid_state\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        summarize_checks(records),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n        },\n        ^^\n    )\n    ^\nAssertionError: {'tot[14 chars]hy': 0, 'unhealthy': 2, 'unhealthy_services': ['nginx', 'ssh']} != {'tot[14 chars]hy': 1, 'unhealthy': 1, 'unhealthy_services': ['ssh']}\n+ {'healthy': 1, 'total': 2, 'unhealthy': 1, 'unhealthy_services': ['ssh']}\n- {'healthy': 0,\n-  'total': 2,\n-  'unhealthy': 2,\n-  'unhealthy_services': ['nginx', 'ssh']}\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=1)\n"
+}

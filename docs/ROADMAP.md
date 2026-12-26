@@ -80,6 +80,19 @@ See the [controlled inference engine comparison](../benchmarks/comparisons/ollam
 Develop a practical, quality-focused local AI environment for
 software development and HomeLab projects.
 
+### Completed - Initial Coding Workbench
+
+* [x] Establish repeatable coding tasks and acceptance fixtures
+* [x] Implement local code generation and controlled self-repair
+* [x] Implement restricted Docker candidate execution
+* [x] Enforce execution and process output limits
+* [x] Implement multi-model generation support
+* [x] Compare four local models on the initial coding task
+* [x] Evaluate self-repair and detect newly introduced regressions
+* [x] Publish initial coding benchmark results
+
+See the [initial coding comparison](../workbench/comparisons/service-health-summary-four-models.md).
+
 ### Planned
 
 * [ ] Evaluate local coding assistant interfaces
@@ -88,7 +101,7 @@ software development and HomeLab projects.
 * [ ] Evaluate larger models within hardware limits
 * [ ] Test repository context handling
 * [ ] Evaluate automated code generation and modification
-* [ ] Run automated acceptance and regression tests
+* [x] Run automated acceptance and regression tests
 * [ ] Compare practical coding quality across models
 * [ ] Evaluate integration with local Git and VSCodium
 * [ ] Establish controlled user approval for file changes

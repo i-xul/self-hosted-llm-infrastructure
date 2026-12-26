@@ -1,0 +1,8 @@
+# Preserve exact benchmark artifact bytes and SHA256 hashes.
+* -text
+
+# Preserve whitespace produced by the evaluated models.
+**/candidate.py whitespace=-blank-at-eol
+
+# Preserve original CSV line endings.
+*.csv whitespace=cr-at-eol

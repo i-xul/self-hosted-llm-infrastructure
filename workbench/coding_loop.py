@@ -89,12 +89,20 @@ def extract_candidate(response):
     return candidate
 
 
-def generate_ollama(prompt, attempt):
+def generate_ollama(
+    prompt,
+    attempt,
+    *,
+    model="qwen3:8b",
+    supports_thinking=True,
+):
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError("Invalid model name.")
+
     payload = {
-        "model": "qwen3:8b",
+        "model": model,
         "prompt": prompt,
         "stream": False,
-        "think": False,
         "options": {
             "temperature": 0,
             "seed": 42,
@@ -102,6 +110,9 @@ def generate_ollama(prompt, attempt):
             "num_predict": 1024,
         },
     }
+
+    if supports_thinking:
+        payload["think"] = False
 
     request = urllib.request.Request(
         "http://127.0.0.1:11434/api/generate",

@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "f3b1ae3f169a5de7ca828d5a4bddfff4605542833c83375b912c1181759517b6",
+  "execution_environment": "docker",
+  "total_tests": 6,
+  "passed": 6,
+  "failed": 0,
+  "errors": 0,
+  "accepted": true,
+  "exit_code": 0,
+  "test_results": [
+    {
+      "test": "test_case_sensitivity_and_no_mutation",
+      "status": "ok"
+    },
+    {
+      "test": "test_empty_input",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_records",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_update_preserves_state",
+      "status": "ok"
+    },
+    {
+      "test": "test_latest_valid_state",
+      "status": "ok"
+    },
+    {
+      "test": "test_trim_and_sort",
+      "status": "ok"
+    }
+  ],
+  "output": "test_case_sensitivity_and_no_mutation (test_acceptance.ServiceHealthAcceptanceTests.test_case_sensitivity_and_no_mutation) ... ok\ntest_empty_input (test_acceptance.ServiceHealthAcceptanceTests.test_empty_input) ... ok\ntest_invalid_records (test_acceptance.ServiceHealthAcceptanceTests.test_invalid_records) ... ok\ntest_invalid_update_preserves_state (test_acceptance.ServiceHealthAcceptanceTests.test_invalid_update_preserves_state) ... ok\ntest_latest_valid_state (test_acceptance.ServiceHealthAcceptanceTests.test_latest_valid_state) ... ok\ntest_trim_and_sort (test_acceptance.ServiceHealthAcceptanceTests.test_trim_and_sort) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+}

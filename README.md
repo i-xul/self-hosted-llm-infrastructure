@@ -288,3 +288,15 @@ overhead and lower completion reliability.
 The next development objective is a local AI coding workbench,
 with quality-driven model selection and optional user-approved
 escalation to cloud-based models.
+
+## Local AI Coding Workbench Benchmark
+
+The first four-model coding comparison evaluates Python code
+repair, isolated execution, automated acceptance testing and
+self-correction.
+
+Qwen3 8B was the only tested model to pass all six acceptance
+tests after one self-repair attempt.
+
+- [Local AI Coding Workbench](workbench/README.md)
+- [Four-model coding comparison](workbench/comparisons/service-health-summary-four-models.md)

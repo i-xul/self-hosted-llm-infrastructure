@@ -328,3 +328,19 @@ The December 2026 comparison includes 112 generations and
 
 Response correctness, instruction following and successful
 task completion take priority over generation throughput.
+
+## Local Coding and Self-Repair Benchmarks
+
+Coding benchmarks evaluate successful task completion rather
+than relying on subjective assessment of generated code.
+
+Each candidate is reviewed and verified by SHA256 before
+execution in a restricted Docker environment.
+
+The first four-model comparison included eight generated
+candidates and 48 acceptance test executions.
+
+Self-repair evaluation records corrected defects, remaining
+defects and newly introduced regressions separately.
+
+- [Initial coding model comparison](../workbench/comparisons/service-health-summary-four-models.md)

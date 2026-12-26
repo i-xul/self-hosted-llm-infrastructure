@@ -42,3 +42,18 @@ Each task contains:
 6. Controlled automated repair.
 7. OpenWALDO integration evaluation.
 8. Local and cloud model orchestration.
+
+## Initial Four-Model Coding Comparison
+
+The initial evaluation covered Qwen3 8B, Llama 3.1 8B,
+Gemma 3 12B and Phi-4 14B.
+
+All models initially passed five out of six acceptance tests.
+Qwen3 8B reached six out of six after one self-repair attempt.
+
+The workbench now supports reviewed candidate execution in
+Docker, bounded process output, automated repair feedback,
+multi-model generation and regression detection.
+
+- [Detailed coding and self-repair results](comparisons/service-health-summary-four-models.md)
+- [Published benchmark dataset](comparisons/data/20261226-service-health-summary/)

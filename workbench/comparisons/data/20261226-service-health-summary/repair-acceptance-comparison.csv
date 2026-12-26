@@ -1,0 +1,5 @@
+model,candidate_changed,before_passed,before_failed,before_errors,after_passed,after_failed,after_errors,score_change,pass_rate_percent,repaired_tests,regression_tests,remaining_defects,generated_tokens,generation_speed,load_duration_seconds,client_duration_seconds,accepted
+qwen3:8b,True,5,1,0,6,0,0,1,100.0,test_latest_valid_state,,,204,87.92,32.651,35.604,True
+llama3.1:8b,True,5,0,1,5,0,1,0,83.33,,,test_invalid_records,182,95.47,32.65,35.079,False
+gemma3:12b,False,5,0,1,5,0,1,0,83.33,,,test_invalid_records,209,56.71,56.666,61.369,False
+phi4:14b,True,5,0,1,5,1,0,0,83.33,test_invalid_records,test_latest_valid_state,,189,55.63,57.276,61.533,False
