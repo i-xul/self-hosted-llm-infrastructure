@@ -301,3 +301,4 @@ tests after one self-repair attempt.
 - [Local AI Coding Workbench](workbench/README.md)
 - [Four-model coding comparison](workbench/comparisons/service-health-summary-four-models.md)
 - [Five-model coding comparison](workbench/comparisons/service-health-summary-five-models.md)
+- [Advanced coding comparison](workbench/comparisons/service-config-validation-five-models.md)

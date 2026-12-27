@@ -1,0 +1,73 @@
+{
+  "candidate_sha256": "fbf1923f83adf8d58407d770d4643a6c57338c79077f445868f7e73cea40536f",
+  "execution_environment": "docker",
+  "total_tests": 15,
+  "passed": 8,
+  "failed": 2,
+  "errors": 5,
+  "accepted": false,
+  "exit_code": 1,
+  "test_results": [
+    {
+      "test": "test_duplicate_json_keys",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_duplicate_names_and_case_sensitivity",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_empty_services",
+      "status": "ok"
+    },
+    {
+      "test": "test_explicit_values_and_boundaries",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_invalid_json_and_input_type",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_invalid_name_and_host",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_optional_fields",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_ports",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_root_type",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_service_fields",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_services_type",
+      "status": "ok"
+    },
+    {
+      "test": "test_minimal_configuration",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_required_and_unknown_root_fields",
+      "status": "ok"
+    },
+    {
+      "test": "test_trim_and_sort",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_unsupported_version",
+      "status": "FAIL"
+    }
+  ],
+  "output": "test_duplicate_json_keys (test_acceptance.ServiceConfigAcceptanceTests.test_duplicate_json_keys) ... FAIL\ntest_duplicate_names_and_case_sensitivity (test_acceptance.ServiceConfigAcceptanceTests.test_duplicate_names_and_case_sensitivity) ... ERROR\ntest_empty_services (test_acceptance.ServiceConfigAcceptanceTests.test_empty_services) ... ok\ntest_explicit_values_and_boundaries (test_acceptance.ServiceConfigAcceptanceTests.test_explicit_values_and_boundaries) ... ERROR\ntest_invalid_json_and_input_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_json_and_input_type) ... ERROR\ntest_invalid_name_and_host (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_name_and_host) ... ok\ntest_invalid_optional_fields (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_optional_fields) ... ok\ntest_invalid_ports (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_ports) ... ok\ntest_invalid_root_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_root_type) ... ok\ntest_invalid_service_fields (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_service_fields) ... ok\ntest_invalid_services_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_services_type) ... ok\ntest_minimal_configuration (test_acceptance.ServiceConfigAcceptanceTests.test_minimal_configuration) ... ERROR\ntest_required_and_unknown_root_fields (test_acceptance.ServiceConfigAcceptanceTests.test_required_and_unknown_root_fields) ... ok\ntest_trim_and_sort (test_acceptance.ServiceConfigAcceptanceTests.test_trim_and_sort) ... ERROR\ntest_unsupported_version (test_acceptance.ServiceConfigAcceptanceTests.test_unsupported_version) ... FAIL\n\n======================================================================\nERROR: test_duplicate_names_and_case_sensitivity (test_acceptance.ServiceConfigAcceptanceTests.test_duplicate_names_and_case_sensitivity)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 162, in test_duplicate_names_and_case_sensitivity\n    result = parse([\n        service(name=\"nginx\"),\n        service(name=\"NGINX\"),\n    ])\n  File \"/tmp/test_acceptance.py\", line 23, in parse\n    return parse_service_config(\n        json.dumps(config)\n    )\n  File \"/tmp/candidate.py\", line 15, in parse_service_config\n    raise ValueError(\"Missing 'version' field\")\nValueError: Missing 'version' field\n\n======================================================================\nERROR: test_explicit_values_and_boundaries (test_acceptance.ServiceConfigAcceptanceTests.test_explicit_values_and_boundaries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 68, in test_explicit_values_and_boundaries\n    result = parse([\n        service(\n    ...<10 lines>...\n        ),\n    ])\n  File \"/tmp/test_acceptance.py\", line 23, in parse\n    return parse_service_config(\n        json.dumps(config)\n    )\n  File \"/tmp/candidate.py\", line 15, in parse_service_config\n    raise ValueError(\"Missing 'version' field\")\nValueError: Missing 'version' field\n\n======================================================================\nERROR: test_invalid_json_and_input_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_json_and_input_type)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 95, in test_invalid_json_and_input_type\n    parse_service_config(value)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/tmp/candidate.py\", line 7, in parse_service_config\n    config = json.loads(text)\n  File \"/usr/local/lib/python3.13/json/__init__.py\", line 345, in loads\n    raise TypeError(f'the JSON object must be str, bytes or bytearray, '\n                    f'not {s.__class__.__name__}')\nTypeError: the JSON object must be str, bytes or bytearray, not NoneType\n\n======================================================================\nERROR: test_minimal_configuration (test_acceptance.ServiceConfigAcceptanceTests.test_minimal_configuration)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 32, in test_minimal_configuration\n    parse([service()]),\n    ~~~~~^^^^^^^^^^^^^\n  File \"/tmp/test_acceptance.py\", line 23, in parse\n    return parse_service_config(\n        json.dumps(config)\n    )\n  File \"/tmp/candidate.py\", line 15, in parse_service_config\n    raise ValueError(\"Missing 'version' field\")\nValueError: Missing 'version' field\n\n======================================================================\nERROR: test_trim_and_sort (test_acceptance.ServiceConfigAcceptanceTests.test_trim_and_sort)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 52, in test_trim_and_sort\n    result = parse([\n        service(name=\" ssh \", host=\" server2 \"),\n        service(name=\" nginx \", host=\" server1 \"),\n    ])\n  File \"/tmp/test_acceptance.py\", line 23, in parse\n    return parse_service_config(\n        json.dumps(config)\n    )\n  File \"/tmp/candidate.py\", line 15, in parse_service_config\n    raise ValueError(\"Missing 'version' field\")\nValueError: Missing 'version' field\n\n======================================================================\nFAIL: test_duplicate_json_keys (test_acceptance.ServiceConfigAcceptanceTests.test_duplicate_json_keys)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 181, in test_duplicate_json_keys\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_unsupported_version (test_acceptance.ServiceConfigAcceptanceTests.test_unsupported_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 113, in test_unsupported_version\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 15 tests in 0.003s\n\nFAILED (failures=2, errors=5)\n"
+}

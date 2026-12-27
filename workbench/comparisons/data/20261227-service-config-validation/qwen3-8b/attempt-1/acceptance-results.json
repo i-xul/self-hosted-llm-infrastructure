@@ -1,0 +1,73 @@
+{
+  "candidate_sha256": "561ca3174712f540e6cdd6e6821bc2c51fe05ee9d1de22ebc97a7378808e78d9",
+  "execution_environment": "docker",
+  "total_tests": 15,
+  "passed": 6,
+  "failed": 6,
+  "errors": 3,
+  "accepted": false,
+  "exit_code": 1,
+  "test_results": [
+    {
+      "test": "test_duplicate_json_keys",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_duplicate_names_and_case_sensitivity",
+      "status": "ok"
+    },
+    {
+      "test": "test_empty_services",
+      "status": "ok"
+    },
+    {
+      "test": "test_explicit_values_and_boundaries",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_json_and_input_type",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_invalid_name_and_host",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_optional_fields",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_invalid_ports",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_invalid_root_type",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_invalid_service_fields",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_invalid_services_type",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_minimal_configuration",
+      "status": "ok"
+    },
+    {
+      "test": "test_required_and_unknown_root_fields",
+      "status": "FAIL"
+    },
+    {
+      "test": "test_trim_and_sort",
+      "status": "ok"
+    },
+    {
+      "test": "test_unsupported_version",
+      "status": "FAIL"
+    }
+  ],
+  "output": "test_duplicate_json_keys (test_acceptance.ServiceConfigAcceptanceTests.test_duplicate_json_keys) ... FAIL\ntest_duplicate_names_and_case_sensitivity (test_acceptance.ServiceConfigAcceptanceTests.test_duplicate_names_and_case_sensitivity) ... ok\ntest_empty_services (test_acceptance.ServiceConfigAcceptanceTests.test_empty_services) ... ok\ntest_explicit_values_and_boundaries (test_acceptance.ServiceConfigAcceptanceTests.test_explicit_values_and_boundaries) ... ok\ntest_invalid_json_and_input_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_json_and_input_type) ... ERROR\ntest_invalid_name_and_host (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_name_and_host) ... ok\ntest_invalid_optional_fields (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_optional_fields) ... FAIL\ntest_invalid_ports (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_ports) ... FAIL\ntest_invalid_root_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_root_type) ... ERROR\ntest_invalid_service_fields (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_service_fields) ... ERROR\ntest_invalid_services_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_services_type) ... FAIL\ntest_minimal_configuration (test_acceptance.ServiceConfigAcceptanceTests.test_minimal_configuration) ... ok\ntest_required_and_unknown_root_fields (test_acceptance.ServiceConfigAcceptanceTests.test_required_and_unknown_root_fields) ... FAIL\ntest_trim_and_sort (test_acceptance.ServiceConfigAcceptanceTests.test_trim_and_sort) ... ok\ntest_unsupported_version (test_acceptance.ServiceConfigAcceptanceTests.test_unsupported_version) ... FAIL\n\n======================================================================\nERROR: test_invalid_json_and_input_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_json_and_input_type)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 95, in test_invalid_json_and_input_type\n    parse_service_config(value)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/tmp/candidate.py\", line 5, in parse_service_config\n    config = json.loads(text)\n  File \"/usr/local/lib/python3.13/json/__init__.py\", line 345, in loads\n    raise TypeError(f'the JSON object must be str, bytes or bytearray, '\n                    f'not {s.__class__.__name__}')\nTypeError: the JSON object must be str, bytes or bytearray, not NoneType\n\n======================================================================\nERROR: test_invalid_root_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_root_type)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 100, in test_invalid_root_type\n    parse_service_config(json.dumps(value))\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/candidate.py\", line 6, in parse_service_config\n    if \"services\" not in config:\n       ^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: argument of type 'NoneType' is not iterable\n\n======================================================================\nERROR: test_invalid_service_fields (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_service_fields)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 131, in test_invalid_service_fields\n    parse([value])\n    ~~~~~^^^^^^^^^\n  File \"/tmp/test_acceptance.py\", line 23, in parse\n    return parse_service_config(\n        json.dumps(config)\n    )\n  File \"/tmp/candidate.py\", line 15, in parse_service_config\n    if \"name\" not in service or \"host\" not in service or \"port\" not in service:\n       ^^^^^^^^^^^^^^^^^^^^^\nTypeError: argument of type 'NoneType' is not iterable\n\n======================================================================\nFAIL: test_duplicate_json_keys (test_acceptance.ServiceConfigAcceptanceTests.test_duplicate_json_keys)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 181, in test_duplicate_json_keys\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_optional_fields (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_optional_fields)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 152, in test_invalid_optional_fields\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_ports (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_ports)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 143, in test_invalid_ports\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_invalid_services_type (test_acceptance.ServiceConfigAcceptanceTests.test_invalid_services_type)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 118, in test_invalid_services_type\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_required_and_unknown_root_fields (test_acceptance.ServiceConfigAcceptanceTests.test_required_and_unknown_root_fields)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 108, in test_required_and_unknown_root_fields\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n======================================================================\nFAIL: test_unsupported_version (test_acceptance.ServiceConfigAcceptanceTests.test_unsupported_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 113, in test_unsupported_version\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 15 tests in 0.003s\n\nFAILED (failures=6, errors=3)\n"
+}

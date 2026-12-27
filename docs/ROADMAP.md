@@ -94,6 +94,7 @@ software development and HomeLab projects.
 See the [initial coding comparison](../workbench/comparisons/service-health-summary-four-models.md).
 
 * [x] Evaluate Qwen2.5-Coder 14B and publish the [five-model comparison](../workbench/comparisons/service-health-summary-five-models.md).
+* [x] Evaluate advanced programming and self-repair using the [configuration-validation benchmark](../workbench/comparisons/service-config-validation-five-models.md).
 
 ### Planned
 

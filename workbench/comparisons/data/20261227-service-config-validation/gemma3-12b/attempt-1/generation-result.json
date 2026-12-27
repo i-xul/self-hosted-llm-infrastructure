@@ -1,0 +1,18 @@
+{
+  "model": "gemma3:12b",
+  "model_digest": "f4031aab637d1ffa37b42570452ae0e4fad0314754d17ded67322e4b95836f8a",
+  "task": "service-config-validation",
+  "attempt": 1,
+  "generated_tokens": 718,
+  "generation_speed": 55.85,
+  "load_duration_seconds": 57.032,
+  "client_duration_seconds": 70.737,
+  "done_reason": "stop",
+  "candidate_sha256": "316a7eaafce5a059f1fa97ef0acf25b44d2cb05aa21aded1dee969dfea016101",
+  "candidate_executed": false,
+  "accepted": null,
+  "status": "review_required",
+  "allocated_memory_gib": 7.495,
+  "gpu_memory_gib": 7.495,
+  "gpu_allocation_percent": 100.0
+}

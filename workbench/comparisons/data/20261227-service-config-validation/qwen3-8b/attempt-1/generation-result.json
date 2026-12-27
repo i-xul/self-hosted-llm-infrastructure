@@ -1,0 +1,18 @@
+{
+  "model": "qwen3:8b",
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "task": "service-config-validation",
+  "attempt": 1,
+  "generated_tokens": 446,
+  "generation_speed": 84.38,
+  "load_duration_seconds": 32.863,
+  "client_duration_seconds": 38.623,
+  "done_reason": "stop",
+  "candidate_sha256": "561ca3174712f540e6cdd6e6821bc2c51fe05ee9d1de22ebc97a7378808e78d9",
+  "candidate_executed": false,
+  "accepted": null,
+  "status": "review_required",
+  "allocated_memory_gib": 5.195,
+  "gpu_memory_gib": 5.195,
+  "gpu_allocation_percent": 100.0
+}

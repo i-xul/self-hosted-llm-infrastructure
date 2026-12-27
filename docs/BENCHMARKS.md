@@ -345,3 +345,4 @@ defects and newly introduced regressions separately.
 
 - [Initial coding model comparison](../workbench/comparisons/service-health-summary-four-models.md)
 - [Five-model coding comparison](../workbench/comparisons/service-health-summary-five-models.md)
+- [Advanced five-model coding comparison](../workbench/comparisons/service-config-validation-five-models.md)

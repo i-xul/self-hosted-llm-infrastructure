@@ -1,0 +1,18 @@
+{
+  "model": "phi4:14b",
+  "model_digest": "ac896e5b8b34a1f4efa7b14d7520725140d5512484457fab45d2a4ea14c69dba",
+  "task": "service-config-validation",
+  "attempt": 1,
+  "generated_tokens": 591,
+  "generation_speed": 55.23,
+  "load_duration_seconds": 57.424,
+  "client_duration_seconds": 68.801,
+  "done_reason": "stop",
+  "candidate_sha256": "32da21d2b4b5755ca1972f1acc9484fbca4737860445e52cd222dbc55a618484",
+  "candidate_executed": false,
+  "accepted": null,
+  "status": "review_required",
+  "allocated_memory_gib": 9.076,
+  "gpu_memory_gib": 9.076,
+  "gpu_allocation_percent": 100.0
+}
