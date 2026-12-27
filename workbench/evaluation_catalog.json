@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "hash_policy": "sha256-normalized-crlf-for-known-text",
+  "profiles": {
+    "quick": {
+      "repeats": 1,
+      "thinking_comparison": false
+    },
+    "standard": {
+      "repeats": 1,
+      "thinking_comparison": false
+    },
+    "full": {
+      "repeats": 3,
+      "thinking_comparison": true
+    }
+  },
+  "cases": [
+    {
+      "id": "prompt:finnish",
+      "kind": "prompt",
+      "profiles": [
+        "quick",
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "benchmarks/prompts/finnish.md",
+          "sha256": "5fcb303d1b73b1fa5a093ec884ae905f9492a51110f984adc77e0c970c33832b"
+        }
+      ]
+    },
+    {
+      "id": "prompt:linux",
+      "kind": "prompt",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "benchmarks/prompts/linux.md",
+          "sha256": "ea18492742981821f68960547e283822308ec6c3033f4f9226f71daa095ab563"
+        }
+      ]
+    },
+    {
+      "id": "prompt:networking",
+      "kind": "prompt",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "benchmarks/prompts/networking.md",
+          "sha256": "9acc4f1f70b96beb98339b3c9ae96201ab67299242d564778db8762130a538c6"
+        }
+      ]
+    },
+    {
+      "id": "prompt:python",
+      "kind": "prompt",
+      "profiles": [
+        "quick",
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "benchmarks/prompts/python.md",
+          "sha256": "4417e627b281c5e906f0ffa4158532833bf38723168c3a7af1ce648288df987f"
+        }
+      ]
+    },
+    {
+      "id": "prompt:raspberry-pi",
+      "kind": "prompt",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "benchmarks/prompts/raspberry-pi.md",
+          "sha256": "7f9a89ccebcfd0a39b6ad987f488391259cc7d4e25f18e9d183a90ba4ee20546"
+        }
+      ]
+    },
+    {
+      "id": "prompt:reasoning-constraints",
+      "kind": "prompt",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": true,
+      "files": [
+        {
+          "path": "benchmarks/prompts/reasoning-constraints.md",
+          "sha256": "114a7be8f21aba28f5541a254055b129e8a8913804a099b39c1214e10a22c066"
+        }
+      ]
+    },
+    {
+      "id": "prompt:reasoning-logic",
+      "kind": "prompt",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": true,
+      "files": [
+        {
+          "path": "benchmarks/prompts/reasoning-logic.md",
+          "sha256": "ba0e8453a8901546d8b7f2873d59402895ff040d709fd208ef98eaef1218d5f2"
+        }
+      ]
+    },
+    {
+      "id": "prompt:reasoning-troubleshooting",
+      "kind": "prompt",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": true,
+      "files": [
+        {
+          "path": "benchmarks/prompts/reasoning-troubleshooting.md",
+          "sha256": "d453298d25ba746835c17a891c5d33cdc2d4f530da362830a40dd254aee8a4c4"
+        }
+      ]
+    },
+    {
+      "id": "prompt:reasoning",
+      "kind": "prompt",
+      "profiles": [
+        "quick",
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": true,
+      "files": [
+        {
+          "path": "benchmarks/prompts/reasoning.md",
+          "sha256": "0eccf314f49109d18f2020af311ad566773392baee72b9d8a12cf7b8bd204780"
+        }
+      ]
+    },
+    {
+      "id": "prompt:summarization",
+      "kind": "prompt",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "manual_review",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "benchmarks/prompts/summarization.md",
+          "sha256": "84110544d3b189ced89347af1e1e5c39bb68665720316c751d21fc75c0008d6e"
+        }
+      ]
+    },
+    {
+      "id": "coding:service-config-validation",
+      "kind": "coding",
+      "profiles": [
+        "quick",
+        "standard",
+        "full"
+      ],
+      "evaluation": "isolated_acceptance",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "workbench/tasks/service-config-validation/reference.py",
+          "sha256": "f6948bae5f8589f1cc25a537da6390099d09be72b021e88bc7bb050b8f976b4d"
+        },
+        {
+          "path": "workbench/tasks/service-config-validation/starter.py",
+          "sha256": "c633402d3d6571a0da32318b498e1dc1234975770efcc6e09dec3993369aea5d"
+        },
+        {
+          "path": "workbench/tasks/service-config-validation/task.md",
+          "sha256": "97ff0f75213069e4ec17e06d5911a128e3b7b34e6a4bd496794815e0051ea848"
+        },
+        {
+          "path": "workbench/tasks/service-config-validation/test_acceptance.py",
+          "sha256": "087bcbbc0a963b98f0cb58d8538f5acbbcabc77dde5159a2211ce21fb9918862"
+        }
+      ]
+    },
+    {
+      "id": "coding:service-health-report",
+      "kind": "coding",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "isolated_acceptance",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "workbench/tasks/service-health-report/reference/health_report.py",
+          "sha256": "fa4182ffde30af1630e5febea815d24c6391f7182f9bff8f06c7308b5afc01f5"
+        },
+        {
+          "path": "workbench/tasks/service-health-report/reference/policy.py",
+          "sha256": "25d13dd052e1a17ec3ddb3c4ea3b1eabd8c15842a24a7792df84bd608d01320f"
+        },
+        {
+          "path": "workbench/tasks/service-health-report/starter/health_report.py",
+          "sha256": "6adc78ccea3dc8afc40ddc94d1b1a7277e392f6af6198aebf5a4de796f03fc45"
+        },
+        {
+          "path": "workbench/tasks/service-health-report/starter/policy.py",
+          "sha256": "66470db0dceb766706bd00d87717378fe51d2f9b610dc6c04a20002871d8848f"
+        },
+        {
+          "path": "workbench/tasks/service-health-report/task.md",
+          "sha256": "17eae681348c6e0c8c1af1aabbbb58c1872f2f95b47c241ba2f09d07267b98b4"
+        },
+        {
+          "path": "workbench/tasks/service-health-report/test_acceptance.py",
+          "sha256": "e0595c07aff021942f817da417de74115d6a0f70415bed718eb73eed481cd406"
+        }
+      ]
+    },
+    {
+      "id": "coding:service-health-summary",
+      "kind": "coding",
+      "profiles": [
+        "standard",
+        "full"
+      ],
+      "evaluation": "isolated_acceptance",
+      "thinking_eligible": false,
+      "files": [
+        {
+          "path": "workbench/tasks/service-health-summary/reference.py",
+          "sha256": "423ab6e313cc4673d0dd33ddba7820b41818dbccf1dda7d0ab3dd2784fc8fa30"
+        },
+        {
+          "path": "workbench/tasks/service-health-summary/starter.py",
+          "sha256": "5be2016a9e6d61f2a8fb77851cf4928fe84778ca9630a256677ab620e68843f2"
+        },
+        {
+          "path": "workbench/tasks/service-health-summary/task.md",
+          "sha256": "9a1f67c11586600d4475dfda3af1df6e29e41eb9bf0ba7501238d867fc52cfac"
+        },
+        {
+          "path": "workbench/tasks/service-health-summary/test_acceptance.py",
+          "sha256": "a69229ddcd7b724a408fd0a36a307276b7e14459f1bb8c39658c160a329dcb8d"
+        }
+      ]
+    }
+  ],
+  "skipped_tasks": [],
+  "deferred_categories": [
+    "repository_tasks",
+    "self_repair",
+    "cross_model_repair",
+    "mutation_testing"
+  ]
+}

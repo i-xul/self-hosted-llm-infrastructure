@@ -104,7 +104,7 @@ def build_repair_prompt(task, sources, evaluation):
     )
 
 
-def generate_local(model, prompt):
+def generate_local(model, prompt, *, num_ctx=4096, num_predict=2048):
     payload = {
         "model": model,
         "prompt": prompt,
@@ -113,8 +113,8 @@ def generate_local(model, prompt):
         "options": {
             "temperature": 0,
             "seed": 42,
-            "num_ctx": 4096,
-            "num_predict": 2048,
+            "num_ctx": num_ctx,
+            "num_predict": num_predict,
         },
     }
 

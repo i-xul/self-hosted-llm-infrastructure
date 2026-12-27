@@ -1,0 +1,102 @@
+"""Unified local model evaluation command-line interface."""
+
+import argparse
+import json
+from pathlib import Path
+
+from workbench.evaluation_engine import run_prompt_jobs
+
+from workbench.evaluation_checkpoint import (
+    checkpoint_summary,
+    initialize_checkpoint,
+)
+
+from workbench.evaluation_catalog import (
+    PROFILES,
+    build_plan,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "workbench/evaluation_catalog.json"
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Unified local language model evaluation"
+    )
+
+    parser.add_argument("--model", required=True)
+
+    parser.add_argument(
+        "--profile",
+        choices=tuple(PROFILES),
+        default="standard",
+    )
+
+    mode = parser.add_mutually_exclusive_group(required=True)
+
+    mode.add_argument(
+        "--plan",
+        action="store_true",
+        help="Create a verified evaluation plan without inference.",
+    )
+
+    mode.add_argument(
+        "--run",
+        action="store_true",
+        help="Execute supported evaluation jobs.",
+    )
+
+    parser.add_argument("--max-jobs", type=int, default=1)
+
+    parser.add_argument("--time-budget-minutes", type=float)
+
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        help="Create or reopen a persistent evaluation checkpoint.",
+    )
+
+    args = parser.parse_args()
+
+    catalog = json.loads(
+        CATALOG.read_text(encoding="utf-8")
+    )
+
+    plan = build_plan(
+        ROOT,
+        catalog,
+        args.model,
+        args.profile,
+    )
+
+    if args.run:
+        if args.checkpoint is None:
+            parser.error("--run requires --checkpoint.")
+
+        report = run_prompt_jobs(
+            ROOT,
+            catalog,
+            plan,
+            args.checkpoint,
+            max_jobs=args.max_jobs,
+            time_budget_minutes=args.time_budget_minutes,
+        )
+
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 2 if report["error"] else 0
+
+    if args.checkpoint is not None:
+        created = initialize_checkpoint(args.checkpoint, plan)
+        plan["checkpoint"] = {
+            "path": str(args.checkpoint),
+            "created": created,
+            "progress": checkpoint_summary(args.checkpoint),
+        }
+
+    print(json.dumps(plan, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

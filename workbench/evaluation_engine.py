@@ -1,0 +1,265 @@
+"""Checkpoint-driven local model evaluation."""
+
+import json
+import math
+import time
+import urllib.request
+
+from pathlib import Path
+
+from workbench.evaluation_catalog import verify_catalog
+from workbench.evaluation_checkpoint import (
+    checkpoint_summary,
+    claim_next_job,
+    finish_job,
+    initialize_checkpoint,
+    read_job_results,
+    recover_interrupted_jobs,
+)
+from workbench.repository_model_profiles import PRIMARY_MODEL
+from workbench.resource_admission import (
+    ResourceAdmissionError,
+    generate_guarded_profile_local,
+)
+
+
+ENGINE_VERSION = "1.0.0"
+
+NUM_CTX = 8192
+NUM_PREDICT = 2048
+
+OLLAMA_URL = "http://127.0.0.1:11434"
+
+
+def local_identity(model):
+    """Read installed model identity without downloading anything."""
+
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({})
+    )
+
+    def get(path):
+        with opener.open(
+            OLLAMA_URL + path,
+            timeout=30,
+        ) as response:
+            return json.load(response)
+
+    version = get("/api/version")["version"]
+
+    matches = [
+        item for item in get("/api/tags")["models"]
+        if item.get("name") == model
+    ]
+
+    if len(matches) != 1 or not matches[0].get("digest"):
+        raise RuntimeError(f"Model identity unavailable: {model}")
+
+    return {
+        "model": model,
+        "digest": matches[0]["digest"],
+        "ollama_version": version,
+    }
+
+
+def run_prompt_jobs(
+    root,
+    catalog,
+    plan,
+    checkpoint,
+    *,
+    max_jobs=1,
+    time_budget_minutes=None,
+    identity=local_identity,
+    generate=generate_guarded_profile_local,
+):
+    """Execute supported prompt jobs and persist every result."""
+
+    if type(max_jobs) is not int or max_jobs < 1:
+        raise ValueError("max_jobs must be a positive integer.")
+
+    if time_budget_minutes is not None:
+        if (
+            not math.isfinite(time_budget_minutes)
+            or time_budget_minutes <= 0
+        ):
+            raise ValueError("Invalid time budget.")
+
+    model = plan["model"]
+
+    if model != PRIMARY_MODEL:
+        raise ValueError(
+            "Initial execution engine supports the calibrated "
+            f"primary model only: {PRIMARY_MODEL}"
+        )
+
+    root = Path(root).resolve()
+
+    verify_catalog(root, catalog)
+
+    model_identity = identity(model)
+
+    execution_plan = {
+        **plan,
+        "execution_engine": ENGINE_VERSION,
+        "model_identity": model_identity,
+        "execution_settings": {
+            "temperature": 0,
+            "seed": 42,
+            "num_ctx": NUM_CTX,
+            "num_predict": NUM_PREDICT,
+            "keep_alive": 0,
+        },
+    }
+
+    created = initialize_checkpoint(
+        checkpoint,
+        execution_plan,
+    )
+
+    cases = {
+        case["id"]: case
+        for case in catalog["cases"]
+    }
+
+    eligible = {
+        job["job_id"]
+        for job in plan["jobs"]
+        if job["kind"] == "prompt"
+        and not job["thinking"]
+    }
+
+    started = time.monotonic()
+    executions = 0
+    stop_reason = "job_limit"
+    error = None
+
+    while executions < max_jobs:
+        if (
+            time_budget_minutes is not None
+            and time.monotonic() - started
+            >= time_budget_minutes * 60
+        ):
+            stop_reason = "time_budget"
+            break
+
+        if identity(model) != model_identity:
+            raise RuntimeError("Model or Ollama identity changed.")
+
+        job = claim_next_job(
+            checkpoint,
+            eligible_job_ids=eligible,
+        )
+
+        if job is None:
+            stop_reason = "no_supported_pending_jobs"
+            break
+
+        job_id = job["job_id"]
+
+        try:
+            verify_catalog(root, catalog)
+
+            case = cases[job["case_id"]]
+
+            if len(case["files"]) != 1:
+                raise RuntimeError("Invalid prompt fixture.")
+
+            prompt_path = (
+                root / case["files"][0]["path"]
+            ).resolve()
+
+            if not prompt_path.is_relative_to(root):
+                raise RuntimeError("Prompt outside repository.")
+
+            prompt = prompt_path.read_text(encoding="utf-8")
+
+            generation_started = time.monotonic()
+
+            response = generate(
+                model,
+                prompt,
+                num_ctx=NUM_CTX,
+                num_predict=NUM_PREDICT,
+            )
+
+            if (
+                response.get("done") is not True
+                or not isinstance(response.get("response"), str)
+            ):
+                raise RuntimeError("Invalid generation response.")
+
+            result = {
+                "model": model,
+                "model_identity": model_identity,
+                "job": job,
+                "answer_complete": (
+                    response.get("done_reason") == "stop"
+                    and bool(response["response"].strip())
+                ),
+                "quality_status": "manual_review_required",
+                "client_duration_seconds": round(
+                    time.monotonic() - generation_started,
+                    3,
+                ),
+                "response": response,
+            }
+
+            finish_job(
+                checkpoint,
+                job_id,
+                result,
+                status="completed",
+            )
+
+            executions += 1
+
+        except ResourceAdmissionError as exc:
+            recover_interrupted_jobs(
+                checkpoint,
+                confirmed_idle=True,
+            )
+
+            stop_reason = "resource_blocked"
+            error = str(exc)
+            break
+
+        except Exception as exc:
+            finish_job(
+                checkpoint,
+                job_id,
+                {
+                    "model": model,
+                    "job": job,
+                    "error": str(exc),
+                },
+                status="failed",
+            )
+
+            stop_reason = "execution_failed"
+            error = str(exc)
+            break
+
+    return {
+        "model": model,
+        "profile": plan["profile"],
+        "checkpoint": str(checkpoint),
+        "checkpoint_created": created,
+        "executions_completed_this_run": executions,
+        "stop_reason": stop_reason,
+        "error": error,
+        "progress": checkpoint_summary(checkpoint),
+        "jobs": [
+            {
+                "job_id": item["job_id"],
+                "status": item["status"],
+                "attempts": item["attempts"],
+            }
+            for item in read_job_results(checkpoint)
+        ],
+        "duration_seconds": round(
+            time.monotonic() - started,
+            3,
+        ),
+        "cloud_api_requests": 0,
+    }

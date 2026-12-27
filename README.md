@@ -303,3 +303,13 @@ tests after one self-repair attempt.
 - [Five-model coding comparison](workbench/comparisons/service-health-summary-five-models.md)
 - [Advanced coding comparison](workbench/comparisons/service-config-validation-five-models.md)
 - [Multi-model routing and hybrid repair](workbench/comparisons/service-health-report-hybrid.md)
+
+
+## Unified Model Evaluation Suite
+
+The project includes a checkpoint-based local evaluation suite
+with configurable benchmark profiles, resource-aware execution
+and automatic JSON and Markdown reporting.
+
+See [Unified Model Evaluation](docs/UNIFIED_MODEL_EVALUATION.md)
+for current capabilities, usage, validation and planned extensions.
