@@ -302,3 +302,4 @@ tests after one self-repair attempt.
 - [Four-model coding comparison](workbench/comparisons/service-health-summary-four-models.md)
 - [Five-model coding comparison](workbench/comparisons/service-health-summary-five-models.md)
 - [Advanced coding comparison](workbench/comparisons/service-config-validation-five-models.md)
+- [Multi-model routing and hybrid repair](workbench/comparisons/service-health-report-hybrid.md)

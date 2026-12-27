@@ -1,0 +1,77 @@
+{
+  "benchmark_date": "2026-12-27",
+  "model_router_version": "0.6",
+  "task": "service-health-report",
+  "environment": {
+    "operating_system": "Windows 11",
+    "gpu": "AMD Radeon RX 7800 XT",
+    "inference_engine": "Ollama",
+    "execution_environment": "Docker"
+  },
+  "automatic_routing": {
+    "best_passed": 12,
+    "total_tests": 12,
+    "model_switches": 1,
+    "accepted": true
+  },
+  "progressive_repair": {
+    "baseline_passed": 9,
+    "best_passed": 11,
+    "model_switches": 2,
+    "improved_input_handoffs": 2,
+    "escalation_required": true,
+    "attempts": [
+      {
+        "model": "qwen2.5-coder:14b",
+        "status": "rejected",
+        "input_passed": 9,
+        "passed": 11,
+        "regressed_tests": []
+      },
+      {
+        "model": "gemma3:12b",
+        "status": "invalid_candidate",
+        "input_passed": 11,
+        "passed": null,
+        "regressed_tests": []
+      },
+      {
+        "model": "qwen3:8b",
+        "status": "rejected",
+        "input_passed": 11,
+        "passed": 11,
+        "regressed_tests": []
+      }
+    ]
+  },
+  "hybrid_repair": {
+    "repair_provider": "ChatGPT",
+    "execution_mode": "manual_cloud_handoff",
+    "local_baseline_passed": 9,
+    "best_local_passed": 11,
+    "chatgpt_passed": 12,
+    "original_total_tests": 12,
+    "supplemental_passed": 2,
+    "supplemental_total_tests": 2,
+    "original_manifest_sha256": "00def2c576b09f2681c4c9ffb119a64c1863191895314d0dc24f8912cc0216e2",
+    "repaired_manifest_sha256": "caa7c92440ce5beeac8b7e06207d9385e103f342a5db9caa0ce4d9550c39b7e0",
+    "source_sha256": {
+      "policy.py": "a61f795226c099fe98b5a9993e9214eb838aed1d1bd9ee9e8d60f2c5415bf1d9",
+      "health_report.py": "416c4c09f4a164284a5d39de97cc6960eb72c690d3905da495c2e556431a634a"
+    },
+    "regressed_tests": [],
+    "accepted": true,
+    "local_generations": 0,
+    "automated_cloud_requests": 0,
+    "original_tests_modified": false
+  },
+  "external_response_receiver": {
+    "accepted": true,
+    "passed": 12,
+    "total_tests": 12,
+    "score_change": 1,
+    "regressed_tests": [],
+    "candidate_manifest_sha256": "caa7c92440ce5beeac8b7e06207d9385e103f342a5db9caa0ce4d9550c39b7e0"
+  },
+  "regression_tests_passed": 125
+}

@@ -95,6 +95,10 @@ See the [initial coding comparison](../workbench/comparisons/service-health-summ
 
 * [x] Evaluate Qwen2.5-Coder 14B and publish the [five-model comparison](../workbench/comparisons/service-health-summary-five-models.md).
 * [x] Evaluate advanced programming and self-repair using the [configuration-validation benchmark](../workbench/comparisons/service-config-validation-five-models.md).
+* [x] Implement multi-file coding tasks, progressive model routing and manually authorized hybrid repair.
+* [x] Publish [Model Router v0.6 benchmark results](../workbench/comparisons/service-health-report-hybrid.md).
+* [ ] Generalize the workbench to existing repositories and isolated Git worktrees.
+* [ ] Evaluate OpenWALDO integration after the repository workflow is stable.
 
 ### Planned
 
