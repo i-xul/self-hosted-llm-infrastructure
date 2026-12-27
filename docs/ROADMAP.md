@@ -93,6 +93,8 @@ software development and HomeLab projects.
 
 See the [initial coding comparison](../workbench/comparisons/service-health-summary-four-models.md).
 
+* [x] Evaluate Qwen2.5-Coder 14B and publish the [five-model comparison](../workbench/comparisons/service-health-summary-five-models.md).
+
 ### Planned
 
 * [ ] Evaluate local coding assistant interfaces

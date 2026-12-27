@@ -1,0 +1,14 @@
+{
+  "model": "qwen2.5-coder:14b",
+  "model_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "attempt": 1,
+  "generated_tokens": 153,
+  "generation_speed": 54.35,
+  "load_duration_seconds": 159.263,
+  "client_duration_seconds": 162.667,
+  "done_reason": "stop",
+  "candidate_sha256": "21508e89391e399c68044b27ca794e9f6a566063f5a8e4b310d1e73b5e5d8606",
+  "candidate_executed": false,
+  "accepted": null,
+  "status": "review_required"
+}

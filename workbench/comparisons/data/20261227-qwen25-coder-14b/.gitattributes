@@ -1,0 +1,4 @@
+# Preserve exact benchmark artifact bytes.
+* -text
+**/candidate.py whitespace=-blank-at-eol
+*.csv whitespace=cr-at-eol

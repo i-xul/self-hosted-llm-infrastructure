@@ -1,0 +1,37 @@
+{
+  "candidate_sha256": "dcc0f5482130997b144e2e2dd3e558af3579e12630ce8c6e132a5f68ea65dfe5",
+  "execution_environment": "docker",
+  "total_tests": 6,
+  "passed": 5,
+  "failed": 0,
+  "errors": 1,
+  "accepted": false,
+  "exit_code": 1,
+  "test_results": [
+    {
+      "test": "test_case_sensitivity_and_no_mutation",
+      "status": "ok"
+    },
+    {
+      "test": "test_empty_input",
+      "status": "ok"
+    },
+    {
+      "test": "test_invalid_records",
+      "status": "ERROR"
+    },
+    {
+      "test": "test_invalid_update_preserves_state",
+      "status": "ok"
+    },
+    {
+      "test": "test_latest_valid_state",
+      "status": "ok"
+    },
+    {
+      "test": "test_trim_and_sort",
+      "status": "ok"
+    }
+  ],
+  "output": "test_case_sensitivity_and_no_mutation (test_acceptance.ServiceHealthAcceptanceTests.test_case_sensitivity_and_no_mutation) ... ok\ntest_empty_input (test_acceptance.ServiceHealthAcceptanceTests.test_empty_input) ... ok\ntest_invalid_records (test_acceptance.ServiceHealthAcceptanceTests.test_invalid_records) ... ERROR\ntest_invalid_update_preserves_state (test_acceptance.ServiceHealthAcceptanceTests.test_invalid_update_preserves_state) ... ok\ntest_latest_valid_state (test_acceptance.ServiceHealthAcceptanceTests.test_latest_valid_state) ... ok\ntest_trim_and_sort (test_acceptance.ServiceHealthAcceptanceTests.test_trim_and_sort) ... ok\n\n======================================================================\nERROR: test_invalid_records (test_acceptance.ServiceHealthAcceptanceTests.test_invalid_records)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/test_acceptance.py\", line 50, in test_invalid_records\n    summarize_checks(records),\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/tmp/candidate.py\", line 8, in summarize_checks\n    service = record.get(\"service\", \"\").strip()\n              ^^^^^^^^^^\nAttributeError: 'str' object has no attribute 'get'\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (errors=1)\n"
+}

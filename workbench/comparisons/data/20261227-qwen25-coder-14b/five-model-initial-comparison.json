@@ -1,0 +1,109 @@
+[
+  {
+    "model": "qwen3:8b",
+    "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "status": "rejected",
+    "generated_tokens": 214,
+    "generation_speed": 89.49,
+    "load_duration_seconds": 32.73,
+    "client_duration_seconds": 35.504,
+    "candidate_sha256": "239518471380088ad477f3468c59fb10c4d179467a4d311bd15e0de79fcf4806",
+    "candidate_executed": true,
+    "passed": 5,
+    "failed": 1,
+    "errors": 0,
+    "accepted": false,
+    "total_tests": 6,
+    "pass_rate_percent": 83.33,
+    "failed_tests": [
+      "test_latest_valid_state"
+    ],
+    "error_tests": []
+  },
+  {
+    "model": "llama3.1:8b",
+    "model_digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "status": "rejected",
+    "generated_tokens": 165,
+    "generation_speed": 96.73,
+    "load_duration_seconds": 31.704,
+    "client_duration_seconds": 33.781,
+    "candidate_sha256": "03bdc0340ccec2fd7f422e73b62ef54618bde328987d6e521986d2c6b8e382bf",
+    "candidate_executed": true,
+    "passed": 5,
+    "failed": 0,
+    "errors": 1,
+    "accepted": false,
+    "total_tests": 6,
+    "pass_rate_percent": 83.33,
+    "failed_tests": [],
+    "error_tests": [
+      "test_invalid_records"
+    ]
+  },
+  {
+    "model": "gemma3:12b",
+    "model_digest": "f4031aab637d1ffa37b42570452ae0e4fad0314754d17ded67322e4b95836f8a",
+    "status": "rejected",
+    "generated_tokens": 209,
+    "generation_speed": 58.45,
+    "load_duration_seconds": 57.73,
+    "client_duration_seconds": 61.891,
+    "candidate_sha256": "a2f1b3d1257d708f30e21a3f8787bbc60bd728139e543d9066233dc736c964ba",
+    "candidate_executed": true,
+    "passed": 5,
+    "failed": 0,
+    "errors": 1,
+    "accepted": false,
+    "total_tests": 6,
+    "pass_rate_percent": 83.33,
+    "failed_tests": [],
+    "error_tests": [
+      "test_invalid_records"
+    ]
+  },
+  {
+    "model": "phi4:14b",
+    "model_digest": "ac896e5b8b34a1f4efa7b14d7520725140d5512484457fab45d2a4ea14c69dba",
+    "status": "rejected",
+    "generated_tokens": 200,
+    "generation_speed": 56.09,
+    "load_duration_seconds": 57.369,
+    "client_duration_seconds": 61.545,
+    "candidate_sha256": "3f1f3785b33f8a2f8432a8a1d4be15604ceedb98f0e64cca6e07e47298094efb",
+    "candidate_executed": true,
+    "passed": 5,
+    "failed": 0,
+    "errors": 1,
+    "accepted": false,
+    "total_tests": 6,
+    "pass_rate_percent": 83.33,
+    "failed_tests": [],
+    "error_tests": [
+      "test_invalid_records"
+    ]
+  },
+  {
+    "model": "qwen2.5-coder:14b",
+    "model_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+    "attempt": 1,
+    "generated_tokens": 153,
+    "generation_speed": 54.35,
+    "load_duration_seconds": 159.263,
+    "client_duration_seconds": 162.667,
+    "done_reason": "stop",
+    "candidate_sha256": "21508e89391e399c68044b27ca794e9f6a566063f5a8e4b310d1e73b5e5d8606",
+    "candidate_executed": true,
+    "accepted": false,
+    "status": "rejected",
+    "total_tests": 6,
+    "passed": 5,
+    "failed": 0,
+    "errors": 1,
+    "pass_rate_percent": 83.33,
+    "failed_tests": [],
+    "error_tests": [
+      "test_invalid_records"
+    ]
+  }
+]

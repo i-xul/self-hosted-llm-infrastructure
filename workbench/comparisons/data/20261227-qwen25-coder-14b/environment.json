@@ -1,0 +1,35 @@
+{
+  "model": "qwen2.5-coder:14b",
+  "model_digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+  "model_size_bytes": 8988124298,
+  "model_details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "qwen2",
+    "families": [
+      "qwen2"
+    ],
+    "parameter_size": "14.8B",
+    "quantization_level": "Q4_K_M"
+  },
+  "capabilities": [
+    "completion",
+    "tools",
+    "insert"
+  ],
+  "ollama_version": {
+    "version": "0.40.26"
+  },
+  "resident_models_before": {
+    "models": []
+  },
+  "task": "service-health-summary",
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 4096,
+  "num_predict": 1024,
+  "supports_thinking": false,
+  "task_sha256": "9a1f67c11586600d4475dfda3af1df6e29e41eb9bf0ba7501238d867fc52cfac",
+  "starter_sha256": "5be2016a9e6d61f2a8fb77851cf4928fe84778ca9630a256677ab620e68843f2",
+  "acceptance_tests_sha256": "a69229ddcd7b724a408fd0a36a307276b7e14459f1bb8c39658c160a329dcb8d"
+}

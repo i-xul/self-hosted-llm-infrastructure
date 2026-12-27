@@ -56,4 +56,5 @@ Docker, bounded process output, automated repair feedback,
 multi-model generation and regression detection.
 
 - [Detailed coding and self-repair results](comparisons/service-health-summary-four-models.md)
+- [Extended five-model comparison](comparisons/service-health-summary-five-models.md)
 - [Published benchmark dataset](comparisons/data/20261226-service-health-summary/)
