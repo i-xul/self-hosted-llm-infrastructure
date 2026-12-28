@@ -329,6 +329,7 @@ def generate_guarded_profile_local(
     *,
     num_ctx=4096,
     num_predict=2048,
+    keep_alive=0,
 ):
     """Recheck resources immediately before every generation."""
 
@@ -351,6 +352,10 @@ def generate_guarded_profile_local(
         prompt,
         num_ctx=num_ctx,
         num_predict=num_predict,
+        **(
+            {"keep_alive": keep_alive}
+            if keep_alive != 0 else {}
+        ),
     )
 
 

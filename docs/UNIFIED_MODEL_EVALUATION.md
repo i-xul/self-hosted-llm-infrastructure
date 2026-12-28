@@ -236,3 +236,31 @@ suite contained 333 passing automated tests.
 
 This count describes project tests, not 333 separate model
 benchmark executions.
+
+## Automatic resource calibration
+
+The unified evaluation CLI supports two additional operations:
+
+| Option | Purpose |
+|---|---|
+| --resource-check | Inspect resource readiness without inference |
+| --calibrate | Explicitly execute one bounded calibration |
+
+Resource operations use the following inputs:
+
+- --model
+- --metadata
+- --calibration-registry
+- --resource-output, required for calibration output
+
+Resource checks and calibration remain separate from normal
+benchmark checkpoint execution.
+
+Resource readiness requires both an eligible resource decision
+and support in the benchmark execution engine.
+
+Measured diagnostic evidence does not automatically authorize
+full benchmark workloads.
+
+See [Automatic Model Resource Calibration](MODEL_RESOURCE_CALIBRATION.md)
+for architecture, safety rules, initial measurements and limitations.

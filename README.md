@@ -313,3 +313,14 @@ and automatic JSON and Markdown reporting.
 
 See [Unified Model Evaluation](docs/UNIFIED_MODEL_EVALUATION.md)
 for current capabilities, usage, validation and planned extensions.
+
+## Automatic Model Resource Calibration
+
+The local AI laboratory includes automatic model metadata
+collection, resource estimation, bounded diagnostic calibration,
+persistent measurement evidence and resource-aware diagnostic routing.
+
+These features are integrated with the Unified Model Evaluation
+CLI through explicit resource-check and calibration operations.
+
+See [Automatic Model Resource Calibration](docs/MODEL_RESOURCE_CALIBRATION.md).

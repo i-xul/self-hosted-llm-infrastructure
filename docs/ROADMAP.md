@@ -251,3 +251,35 @@ The long-term goal is to build a modular, privacy-first AI platform where:
 * future components can be added without redesigning the entire architecture
 
 The project should evolve into a reusable reference implementation for building secure, self-hosted AI infrastructure.
+
+## Automatic Model Resource Calibration
+
+### Completed
+
+* [x] Automatic installed model metadata collection
+* [x] Model and KV-cache resource estimation
+* [x] Controlled resource calibration engine
+* [x] Persistent calibration evidence registry
+* [x] Initial calibration admission policy
+* [x] Automatic initial diagnostic calibration
+* [x] Calibration repeatability validation
+* [x] Measured diagnostic resource profiles
+* [x] Measured profile admission checks
+* [x] Automatic diagnostic model routing
+* [x] Live diagnostic routing validation
+* [x] Unified Model Evaluation CLI resource integration
+* [x] Regression testing and documentation
+
+### Planned
+
+* [ ] Extend workload-specific resource calibration
+* [ ] Improve hybrid model and runtime memory estimation
+* [ ] Validate measured profiles for larger workloads
+* [ ] Extend benchmark execution to additional models
+* [ ] Integrate isolated coding acceptance tests into unified evaluation
+* [ ] Integrate automatic self-repair into unified evaluation
+* [ ] Integrate cross-model repair and mutation testing
+* [ ] Evaluate production resource profile promotion criteria
+
+Automatic diagnostic admission must remain separate from
+production workload authorization.

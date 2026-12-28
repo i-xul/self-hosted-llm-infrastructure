@@ -46,6 +46,7 @@ def generate_profile_local(
     *,
     num_ctx=4096,
     num_predict=2048,
+    keep_alive=0,
 ):
     """Generate through the local Ollama endpoint only."""
     allowed = {
@@ -61,7 +62,7 @@ def generate_profile_local(
         "model": model,
         "prompt": prompt,
         "stream": False,
-        "keep_alive": 0,
+        "keep_alive": keep_alive,
         "options": {
             "temperature": 0,
             "seed": 42,

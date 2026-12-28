@@ -6,6 +6,11 @@ from pathlib import Path
 
 from workbench.evaluation_engine import run_prompt_jobs
 
+from workbench.evaluation_resources import (
+    check_evaluation_resources,
+    calibrate_evaluation_model,
+)
+
 from workbench.evaluation_checkpoint import (
     checkpoint_summary,
     initialize_checkpoint,
@@ -48,6 +53,24 @@ def main():
         help="Execute supported evaluation jobs.",
     )
 
+    mode.add_argument(
+        "--resource-check",
+        action="store_true",
+        help="Evaluate resource readiness without inference.",
+    )
+
+    mode.add_argument(
+        "--calibrate",
+        action="store_true",
+        help="Execute one bounded resource calibration.",
+    )
+
+    parser.add_argument("--metadata", type=Path)
+
+    parser.add_argument("--calibration-registry", type=Path)
+
+    parser.add_argument("--resource-output", type=Path)
+
     parser.add_argument("--max-jobs", type=int, default=1)
 
     parser.add_argument("--time-budget-minutes", type=float)
@@ -70,6 +93,52 @@ def main():
         args.model,
         args.profile,
     )
+
+    if args.resource_check or args.calibrate:
+        if args.metadata is None or args.calibration_registry is None:
+            parser.error(
+                "Resource modes require --metadata and "
+                "--calibration-registry."
+            )
+
+        if args.checkpoint is not None:
+            parser.error("Resource modes do not modify checkpoints.")
+
+        metadata = json.loads(
+            args.metadata.read_text(encoding="utf-8")
+        )
+
+        if args.calibrate:
+            if args.resource_output is None:
+                parser.error("--calibrate requires --resource-output.")
+
+            report = calibrate_evaluation_model(
+                metadata,
+                args.calibration_registry,
+                args.model,
+                args.resource_output,
+            )
+
+        else:
+            report = check_evaluation_resources(
+                metadata,
+                args.calibration_registry,
+                args.model,
+            )
+
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+
+        if args.calibrate:
+            return 0 if report["status"] == "measurement_completed" else 2
+
+        return 0
+
+    if (
+        args.metadata is not None
+        or args.calibration_registry is not None
+        or args.resource_output is not None
+    ):
+        parser.error("Resource options require a resource mode.")
 
     if args.run:
         if args.checkpoint is None:
