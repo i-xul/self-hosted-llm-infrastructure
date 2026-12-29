@@ -347,3 +347,37 @@ defects and newly introduced regressions separately.
 - [Five-model coding comparison](../workbench/comparisons/service-health-summary-five-models.md)
 - [Advanced five-model coding comparison](../workbench/comparisons/service-config-validation-five-models.md)
 - [Multi-file routing and hybrid repair](../workbench/comparisons/service-health-report-hybrid.md)
+
+---
+
+## Tokenizer-Aware Dynamic Evaluation
+
+The dynamic evaluation workflow supports model-specific
+workload calibration and resource admission.
+
+Qualified offline token counting improves input-budget
+estimation for supported model identities and prompt templates.
+
+The validated Quick evaluation completed four jobs across
+multiple checkpoint-based executions without repeating any
+completed job.
+
+| Benchmark | Predicted tokens | Ollama tokens |
+|---|---:|---:|
+| Finnish | 87 | 87 |
+| Python | 92 | 92 |
+| Reasoning | 101 | 101 |
+| Coding | 547 | 547 |
+| Total | 827 | 827 |
+
+The coding task produced an identical previously reviewed
+candidate and reproduced its original acceptance score of 3/15.
+
+Independent self-repair experiments improved Qwen3 8B to 8/15.
+Llama 3.1 8B remained at 8/15.
+
+All reported coding results refer to the same diagnostic
+service configuration validation task.
+
+- [Dynamic evaluation documentation](DYNAMIC_MODEL_EVALUATION.md)
+- [Unified evaluation report](../benchmarks/comparisons/qwen3-8b-unified-evaluation.md)

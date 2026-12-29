@@ -293,3 +293,34 @@ The project should evolve into a reusable reference implementation for building 
 
 Automatic diagnostic admission must remain separate from
 production workload authorization.
+
+---
+
+## Dynamic Evaluation Milestone
+
+Validation checkpoint: 2026-12-29
+
+### Completed
+
+- [x] Implement dynamic model onboarding.
+- [x] Implement controlled workload calibration.
+- [x] Register measured resource profiles.
+- [x] Integrate dynamic benchmark resource admission.
+- [x] Validate offline tokenizer accuracy for two models.
+- [x] Integrate tokenizer-based input admission.
+- [x] Bind tokenizer evidence to benchmark checkpoints.
+- [x] Validate checkpoint resume and incompatible plan rejection.
+- [x] Complete a tokenizer-enabled Quick evaluation.
+- [x] Validate Docker-based coding acceptance.
+- [x] Compare tokenizer-assisted local self-repair attempts.
+- [x] Generate unified JSON and Markdown evaluation reports.
+
+### Remaining work
+
+- [ ] Extend tokenizer qualification to additional local models.
+- [ ] Validate Standard and Full evaluation report workflows.
+- [ ] Unify supported evaluation stages behind one command.
+- [ ] Expand automated coding quality and mutation testing.
+- [ ] Evaluate larger models on practical repository tasks.
+
+See [Dynamic Model Evaluation](DYNAMIC_MODEL_EVALUATION.md).

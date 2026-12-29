@@ -65,6 +65,12 @@ def main():
         help="Execute one bounded resource calibration.",
     )
 
+    parser.add_argument(
+        "--workload-registry",
+        type=Path,
+        help="Explicit registry-backed benchmark execution.",
+    )
+
     parser.add_argument("--metadata", type=Path)
 
     parser.add_argument("--calibration-registry", type=Path)
@@ -92,7 +98,35 @@ def main():
         help="Create or reopen a persistent evaluation checkpoint.",
     )
 
+    parser.add_argument("--tokenizer-report", type=Path)
+    parser.add_argument("--tokenizer-executable", type=Path)
+    parser.add_argument("--tokenizer-model-root", type=Path)
+
     args = parser.parse_args()
+
+    tokenizer_options = (
+        args.tokenizer_report,
+        args.tokenizer_executable,
+        args.tokenizer_model_root,
+    )
+
+    qualification = None
+
+    if any(option is not None for option in tokenizer_options):
+        if not all(option is not None for option in tokenizer_options):
+            parser.error("All three tokenizer options are required.")
+
+        if not args.run or args.workload_registry is None:
+            parser.error(
+                "Tokenizer options require --run and --workload-registry."
+            )
+
+        from workbench.evaluation_tokenizer import TokenizerQualification
+
+        qualification = TokenizerQualification(*tokenizer_options)
+
+    if args.workload_registry is not None and not args.run:
+        parser.error("--workload-registry requires --run.")
 
     if args.coding_only and not args.run:
         parser.error("--coding-only requires --run.")
@@ -170,6 +204,14 @@ def main():
             **({"coding_only": True} if args.coding_only else {}),
             **({"coding_case": args.coding_case} if args.coding_case else {}),
             time_budget_minutes=args.time_budget_minutes,
+            **(
+                {"tokenizer_qualification": qualification}
+                if qualification is not None else {}
+            ),
+            **(
+                {"workload_registry": args.workload_registry}
+                if args.workload_registry is not None else {}
+            ),
         )
 
         print(json.dumps(report, indent=2, ensure_ascii=False))

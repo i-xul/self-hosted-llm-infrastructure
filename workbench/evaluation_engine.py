@@ -83,6 +83,8 @@ def run_prompt_jobs(
     time_budget_minutes=None,
     coding_only=False,
     coding_case=None,
+    workload_registry=None,
+    tokenizer_qualification=None,
     identity=local_identity,
     generate=generate_guarded_profile_local,
 ):
@@ -110,7 +112,24 @@ def run_prompt_jobs(
 
     model = plan["model"]
 
-    if not supports_benchmark_model(model):
+    dynamic_profile = None
+    dynamic_profile_sha256 = None
+
+    if workload_registry is not None:
+        if supports_benchmark_model(model):
+            raise ValueError("Use the existing model resource profile.")
+
+        from workbench.evaluation_dynamic_admission import (
+            resolve_profile,
+            generate_dynamic,
+        )
+        from workbench.evaluation_workload_profiles import digest_json
+
+        record = resolve_profile(workload_registry, model)
+        dynamic_profile = record["profile"]
+        dynamic_profile_sha256 = digest_json(dynamic_profile)
+
+    elif not supports_benchmark_model(model):
         raise ValueError(
             f"No supported benchmark resource profile: {model}"
         )
@@ -119,7 +138,27 @@ def run_prompt_jobs(
 
     verify_catalog(root, catalog)
 
+    if tokenizer_qualification is not None and dynamic_profile is None:
+        raise ValueError("Tokenizer qualification requires a dynamic profile.")
+
     model_identity = identity(model)
+
+    tokenizer_binding = None
+
+    if tokenizer_qualification is not None:
+        from workbench.evaluation_tokenizer import qualification_binding
+
+        tokenizer_binding = qualification_binding(
+            tokenizer_qualification,
+            model,
+            model_identity,
+        )
+
+    if (
+        dynamic_profile is not None
+        and dynamic_profile["model_identity"] != model_identity
+    ):
+        raise ValueError("Dynamic profile identity mismatch.")
 
     execution_plan = {
         **plan,
@@ -133,6 +172,16 @@ def run_prompt_jobs(
             "keep_alive": 0,
         },
     }
+
+    if dynamic_profile is not None:
+        execution_plan["execution_settings"][
+            "workload_profile_sha256"
+        ] = dynamic_profile_sha256
+
+    if tokenizer_binding is not None:
+        execution_plan["execution_settings"][
+            "tokenizer_binding"
+        ] = tokenizer_binding
 
     created = initialize_checkpoint(
         checkpoint,
@@ -215,12 +264,32 @@ def run_prompt_jobs(
 
             generation_started = time.monotonic()
 
-            response = generate(
-                model,
-                prompt,
-                num_ctx=NUM_CTX,
-                num_predict=NUM_PREDICT,
-            )
+            if dynamic_profile is not None:
+                response = generate_dynamic(
+                    workload_registry,
+                    dynamic_profile_sha256,
+                    model,
+                    prompt,
+                    num_ctx=NUM_CTX,
+                    num_predict=NUM_PREDICT,
+                    **(
+                        {
+                            "tokenizer_qualification":
+                                tokenizer_qualification,
+                            "expected_tokenizer_binding":
+                                tokenizer_binding,
+                        }
+                        if tokenizer_qualification is not None
+                        else {}
+                    ),
+                )
+            else:
+                response = generate(
+                    model,
+                    prompt,
+                    num_ctx=NUM_CTX,
+                    num_predict=NUM_PREDICT,
+                )
 
             if (
                 response.get("done") is not True
@@ -243,6 +312,14 @@ def run_prompt_jobs(
                 ),
                 "response": response,
             }
+
+            if dynamic_profile is not None:
+                result["workload_profile_sha256"] = (
+                    dynamic_profile_sha256
+                )
+                result["resource_profile_source"] = (
+                    "workload_registry"
+                )
 
             if job["kind"] == "coding":
                 result.update(

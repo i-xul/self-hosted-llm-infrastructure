@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import time
 
 from pathlib import Path
@@ -53,7 +54,63 @@ def digest_json(value):
     ).hexdigest()
 
 
-def prepare_repair(root, catalog, checkpoint, acceptance):
+
+def compact_test_feedback(evaluation):
+    """Preserve test outcomes and concise failure diagnostics."""
+
+    output = evaluation["output"]
+
+    headers = list(re.finditer(
+        r"^(?:FAIL|ERROR): (test_\w+)\s+\(",
+        output,
+        flags=re.MULTILINE,
+    ))
+
+    diagnostics = {}
+
+    for index, match in enumerate(headers):
+        end = (
+            headers[index + 1].start()
+            if index + 1 < len(headers)
+            else len(output)
+        )
+
+        block = output[match.end():end]
+
+        errors = re.findall(
+            r"^[A-Za-z_][\w.]*(?:Error|Exception|Warning)"
+            r"(?::[^\r\n]*)?$",
+            block,
+            flags=re.MULTILINE,
+        )
+
+        if errors:
+            diagnostics[match.group(1)] = errors[-1][:240]
+
+    lines = []
+
+    for row in evaluation["test_results"]:
+        name = row["test"]
+        status = row["status"]
+
+        line = f"{name}: {status}"
+
+        if status != "ok" and name in diagnostics:
+            line += " - " + diagnostics[name]
+
+        lines.append(line)
+
+    return chr(10).join(lines)
+
+
+def prepare_repair(
+    root,
+    catalog,
+    checkpoint,
+    acceptance,
+    *,
+    compact_feedback=False,
+):
     """Validate original candidate and acceptance evidence."""
 
     root = Path(root).resolve()
@@ -69,7 +126,19 @@ def prepare_repair(root, catalog, checkpoint, acceptance):
     if any(plan.get(k) != v for k, v in expected_plan.items()):
         raise RuntimeError("Checkpoint plan mismatch.")
 
-    if not supports_benchmark_model(plan["model"]):
+    profile_hash = plan.get(
+        "execution_settings", {}
+    ).get("workload_profile_sha256")
+
+    if profile_hash is not None:
+        if (
+            supports_benchmark_model(plan["model"])
+            or not isinstance(profile_hash, str)
+            or len(profile_hash) != 64
+        ):
+            raise ValueError("Invalid dynamic repair profile.")
+
+    elif not supports_benchmark_model(plan["model"]):
         raise ValueError("Unsupported repair model.")
 
     matches = [
@@ -94,6 +163,16 @@ def prepare_repair(root, catalog, checkpoint, acceptance):
         or result.get("model_identity") != plan.get("model_identity")
     ):
         raise RuntimeError("Invalid original candidate.")
+
+    if profile_hash is not None:
+        if (
+            result.get("workload_profile_sha256") != profile_hash
+            or result.get("resource_profile_source")
+            != "workload_registry"
+        ):
+            raise RuntimeError(
+                "Original dynamic resource profile mismatch."
+            )
 
     metadata = coding_candidate_metadata(
         result["response"], job["case_id"]
@@ -175,6 +254,16 @@ def prepare_repair(root, catalog, checkpoint, acceptance):
             "prompt": None,
         }
 
+    feedback_mode = "full"
+
+    if compact_feedback:
+        evaluation = {
+            **evaluation,
+            "output": compact_test_feedback(evaluation),
+        }
+
+        feedback_mode = "compact"
+
     task = read_fixture(root, case, "task.md").decode("utf-8")
 
     if job["case_id"] == CASE_ID:
@@ -212,6 +301,7 @@ def prepare_repair(root, catalog, checkpoint, acceptance):
         "job": job,
         "parent": parent,
         "prompt": prompt,
+        "feedback_mode": feedback_mode,
     }
 
 
@@ -223,6 +313,8 @@ def run_self_repair(
     repair_checkpoint,
     *,
     repair_model=None,
+    workload_registry=None,
+    tokenizer_qualification=None,
     identity=local_identity,
     generate=generate_guarded_profile_local,
 ):
@@ -256,8 +348,77 @@ def run_self_repair(
         else repair_model
     )
 
-    if not supports_benchmark_model(model):
-        raise ValueError(f"Unsupported repair model: {model}")
+    dynamic_profile_sha256 = original_plan[
+        "execution_settings"
+    ].get("workload_profile_sha256")
+
+    if dynamic_profile_sha256 is not None:
+        if workload_registry is None:
+            raise ValueError(
+                "Dynamic self-repair requires a workload registry."
+            )
+
+        if model != source_model:
+            raise ValueError(
+                "Dynamic cross-model repair is not enabled."
+            )
+
+        from workbench.evaluation_dynamic_admission import (
+            resolve_profile,
+            generate_dynamic,
+        )
+
+        from workbench.evaluation_workload_profiles import (
+            digest_json as digest_workload_profile,
+        )
+
+        dynamic_profile = resolve_profile(
+            workload_registry, model
+        )["profile"]
+
+        if (
+            digest_workload_profile(dynamic_profile)
+            != dynamic_profile_sha256
+            or dynamic_profile["model_identity"]
+            != original_plan["model_identity"]
+        ):
+            raise ValueError(
+                "Dynamic self-repair profile identity mismatch."
+            )
+
+    else:
+        if workload_registry is not None:
+            raise ValueError(
+                "Use the existing predefined repair profile."
+            )
+
+        if not supports_benchmark_model(model):
+            raise ValueError(f"Unsupported repair model: {model}")
+
+    if (
+        tokenizer_qualification is not None
+        and dynamic_profile_sha256 is None
+    ):
+        raise ValueError(
+            "Tokenizer qualification requires a dynamic profile."
+        )
+
+    if (
+        dynamic_profile_sha256 is not None
+        and tokenizer_qualification is None
+    ):
+        full_bound = len(
+            prepared["prompt"].encode("utf-8")
+        ) + 256
+
+        if full_bound > dynamic_profile["prompt_tokens"]:
+            prepared = prepare_repair(
+                root,
+                catalog,
+                checkpoint,
+                acceptance,
+                compact_feedback=True,
+            )
 
     repair_kind = (
         "self_repair"
@@ -309,12 +470,30 @@ def run_self_repair(
     try:
         verify_catalog(Path(root), catalog)
 
-        response = generate(
-            model,
-            prepared["prompt"],
-            num_ctx=NUM_CTX,
-            num_predict=NUM_PREDICT,
-        )
+        if dynamic_profile_sha256 is not None:
+            response = generate_dynamic(
+                workload_registry,
+                dynamic_profile_sha256,
+                model,
+                prepared["prompt"],
+                num_ctx=NUM_CTX,
+                num_predict=NUM_PREDICT,
+                **(
+                    {
+                        "tokenizer_qualification":
+                            tokenizer_qualification,
+                    }
+                    if tokenizer_qualification is not None
+                    else {}
+                ),
+            )
+        else:
+            response = generate(
+                model,
+                prepared["prompt"],
+                num_ctx=NUM_CTX,
+                num_predict=NUM_PREDICT,
+            )
 
         if identity(model) != plan["model_identity"]:
             raise RuntimeError("Model identity changed during repair.")
@@ -346,6 +525,19 @@ def run_self_repair(
             **metadata,
         }
 
+        if dynamic_profile_sha256 is not None:
+            record["workload_profile_sha256"] = (
+                dynamic_profile_sha256
+            )
+
+            record["resource_profile_source"] = (
+                "workload_registry"
+            )
+
+            record["repair_feedback_mode"] = (
+                prepared["feedback_mode"]
+            )
+
         finish_job(
             repair_checkpoint,
             job["job_id"],
@@ -363,6 +555,18 @@ def run_self_repair(
             "candidate_executed": False,
             "candidate_sha256": record["candidate_sha256"],
             "repair_checkpoint": str(repair_checkpoint),
+            **(
+                {
+                    "workload_profile_sha256":
+                        dynamic_profile_sha256,
+                    "resource_profile_source":
+                        "workload_registry",
+                    "repair_feedback_mode":
+                        prepared["feedback_mode"],
+                }
+                if dynamic_profile_sha256 is not None
+                else {}
+            ),
             "parent": prepared["parent"],
             "cloud_api_requests": 0,
         }
@@ -412,7 +616,33 @@ def main():
         help="Optional alternative local model for cross-model repair.",
     )
 
+    parser.add_argument(
+        "--workload-registry",
+        type=Path,
+        help="Explicit registry-backed local self-repair.",
+    )
+
+    parser.add_argument("--tokenizer-report", type=Path)
+    parser.add_argument("--tokenizer-executable", type=Path)
+    parser.add_argument("--tokenizer-model-root", type=Path)
+
     args = parser.parse_args()
+
+    tokenizer_options = (
+        args.tokenizer_report,
+        args.tokenizer_executable,
+        args.tokenizer_model_root,
+    )
+
+    qualification = None
+
+    if any(option is not None for option in tokenizer_options):
+        if not all(option is not None for option in tokenizer_options):
+            parser.error("All three tokenizer options are required.")
+
+        from workbench.evaluation_tokenizer import TokenizerQualification
+
+        qualification = TokenizerQualification(*tokenizer_options)
 
     root = Path(__file__).resolve().parents[1]
 
@@ -432,6 +662,8 @@ def main():
         acceptance,
         args.repair_checkpoint,
         repair_model=args.repair_model,
+        workload_registry=args.workload_registry,
+        tokenizer_qualification=qualification,
     )
 
     print(json.dumps(result, indent=2, ensure_ascii=False))

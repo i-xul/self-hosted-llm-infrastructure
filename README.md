@@ -339,3 +339,24 @@ These features are integrated with the Unified Model Evaluation
 CLI through explicit resource-check and calibration operations.
 
 See [Automatic Model Resource Calibration](docs/MODEL_RESOURCE_CALIBRATION.md).
+
+---
+
+## Dynamic Model Evaluation
+
+The local evaluation workbench supports measured workload
+profiles, resource-aware benchmark admission, qualified offline
+token counting, persistent checkpoints and isolated coding
+acceptance tests.
+
+The validated Quick workflow completed all four benchmark jobs
+with exact prompt token counts across the four evaluated inputs.
+
+The unified reporting module combines benchmark performance,
+tokenizer accuracy and coding self-repair outcomes.
+
+- [Dynamic model evaluation architecture and usage](docs/DYNAMIC_MODEL_EVALUATION.md)
+- [Unified Qwen3 8B evaluation and self-repair comparison](benchmarks/comparisons/qwen3-8b-unified-evaluation.md)
+
+Validation checkpoint: 573 automated tests passed on
+2026-12-29.
