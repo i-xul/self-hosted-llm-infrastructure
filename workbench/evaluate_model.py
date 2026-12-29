@@ -71,6 +71,17 @@ def main():
 
     parser.add_argument("--resource-output", type=Path)
 
+    parser.add_argument(
+        "--coding-only",
+        action="store_true",
+        help="Generate supported coding candidates for human review.",
+    )
+
+    parser.add_argument(
+        "--coding-case",
+        help="Select one supported coding case.",
+    )
+
     parser.add_argument("--max-jobs", type=int, default=1)
 
     parser.add_argument("--time-budget-minutes", type=float)
@@ -82,6 +93,12 @@ def main():
     )
 
     args = parser.parse_args()
+
+    if args.coding_only and not args.run:
+        parser.error("--coding-only requires --run.")
+
+    if args.coding_case and not args.coding_only:
+        parser.error("--coding-case requires --coding-only.")
 
     catalog = json.loads(
         CATALOG.read_text(encoding="utf-8")
@@ -150,6 +167,8 @@ def main():
             plan,
             args.checkpoint,
             max_jobs=args.max_jobs,
+            **({"coding_only": True} if args.coding_only else {}),
+            **({"coding_case": args.coding_case} if args.coding_case else {}),
             time_budget_minutes=args.time_budget_minutes,
         )
 

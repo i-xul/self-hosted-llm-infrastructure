@@ -8,6 +8,11 @@ import urllib.request
 from pathlib import Path
 
 from workbench.evaluation_catalog import verify_catalog
+from workbench.evaluation_coding import (
+    supports_coding_case,
+    build_coding_prompt,
+    coding_candidate_metadata,
+)
 from workbench.evaluation_checkpoint import (
     checkpoint_summary,
     claim_next_job,
@@ -18,6 +23,7 @@ from workbench.evaluation_checkpoint import (
 )
 from workbench.repository_model_profiles import PRIMARY_MODEL
 from workbench.resource_admission import (
+    MODEL_ESTIMATES,
     ResourceAdmissionError,
     generate_guarded_profile_local,
 )
@@ -29,6 +35,11 @@ NUM_CTX = 8192
 NUM_PREDICT = 2048
 
 OLLAMA_URL = "http://127.0.0.1:11434"
+
+
+def supports_benchmark_model(model):
+    # Diagnostic-only profiles do not authorize benchmark workloads.
+    return model in MODEL_ESTIMATES
 
 
 def local_identity(model):
@@ -70,6 +81,8 @@ def run_prompt_jobs(
     *,
     max_jobs=1,
     time_budget_minutes=None,
+    coding_only=False,
+    coding_case=None,
     identity=local_identity,
     generate=generate_guarded_profile_local,
 ):
@@ -85,12 +98,21 @@ def run_prompt_jobs(
         ):
             raise ValueError("Invalid time budget.")
 
+    if coding_case is not None:
+        if not coding_only or not supports_coding_case(coding_case):
+            raise ValueError("Invalid coding case selection.")
+
+        if not any(
+            job["case_id"] == coding_case
+            for job in plan["jobs"]
+        ):
+            raise ValueError("Coding case not included in profile.")
+
     model = plan["model"]
 
-    if model != PRIMARY_MODEL:
+    if not supports_benchmark_model(model):
         raise ValueError(
-            "Initial execution engine supports the calibrated "
-            f"primary model only: {PRIMARY_MODEL}"
+            f"No supported benchmark resource profile: {model}"
         )
 
     root = Path(root).resolve()
@@ -125,8 +147,22 @@ def run_prompt_jobs(
     eligible = {
         job["job_id"]
         for job in plan["jobs"]
-        if job["kind"] == "prompt"
-        and not job["thinking"]
+        if not job["thinking"]
+        and (
+            (
+                coding_only
+                and job["kind"] == "coding"
+                and supports_coding_case(job["case_id"])
+                and (
+                    coding_case is None
+                    or job["case_id"] == coding_case
+                )
+            )
+            or (
+                not coding_only
+                and job["kind"] == "prompt"
+            )
+        )
     }
 
     started = time.monotonic()
@@ -162,17 +198,20 @@ def run_prompt_jobs(
 
             case = cases[job["case_id"]]
 
-            if len(case["files"]) != 1:
-                raise RuntimeError("Invalid prompt fixture.")
+            if job["kind"] == "coding":
+                prompt = build_coding_prompt(root, case)
+            else:
+                if len(case["files"]) != 1:
+                    raise RuntimeError("Invalid prompt fixture.")
 
-            prompt_path = (
-                root / case["files"][0]["path"]
-            ).resolve()
+                prompt_path = (
+                    root / case["files"][0]["path"]
+                ).resolve()
 
-            if not prompt_path.is_relative_to(root):
-                raise RuntimeError("Prompt outside repository.")
+                if not prompt_path.is_relative_to(root):
+                    raise RuntimeError("Prompt outside repository.")
 
-            prompt = prompt_path.read_text(encoding="utf-8")
+                prompt = prompt_path.read_text(encoding="utf-8")
 
             generation_started = time.monotonic()
 
@@ -204,6 +243,13 @@ def run_prompt_jobs(
                 ),
                 "response": response,
             }
+
+            if job["kind"] == "coding":
+                result.update(
+                    coding_candidate_metadata(
+                        response, job["case_id"]
+                    )
+                )
 
             finish_job(
                 checkpoint,

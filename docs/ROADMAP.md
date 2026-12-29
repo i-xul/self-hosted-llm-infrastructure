@@ -275,10 +275,20 @@ The project should evolve into a reusable reference implementation for building 
 * [ ] Extend workload-specific resource calibration
 * [ ] Improve hybrid model and runtime memory estimation
 * [ ] Validate measured profiles for larger workloads
-* [ ] Extend benchmark execution to additional models
-* [ ] Integrate isolated coding acceptance tests into unified evaluation
-* [ ] Integrate automatic self-repair into unified evaluation
-* [ ] Integrate cross-model repair and mutation testing
+* [x] Extend benchmark execution to four supported larger models
+* [x] Integrate isolated coding acceptance tests into unified evaluation
+* [x] Integrate single-file and multi-file coding tasks
+* [x] Integrate automatic self-repair into unified evaluation
+* [x] Integrate resource-aware cross-model repair
+* [x] Implement unified benchmark pipeline CLI
+* [x] Implement combined quality reporting and repair lineage
+* [x] Validate the repair pipeline with simulated inference and real Docker tests
+* [ ] Extend automatic benchmark execution to further installed and newly available models
+* [ ] Integrate thinking-mode benchmark execution
+* [ ] Validate complete live benchmark pipeline execution
+* [ ] Integrate mutation testing and repository Quality Gate evaluation
+* [ ] Improve interrupted repair recovery
+* [ ] Generate evidence-based Model Router recommendations
 * [ ] Evaluate production resource profile promotion criteria
 
 Automatic diagnostic admission must remain separate from

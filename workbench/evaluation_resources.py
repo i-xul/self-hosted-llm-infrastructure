@@ -28,6 +28,7 @@ from workbench.evaluation_engine import (
     NUM_CTX,
     NUM_PREDICT,
     PRIMARY_MODEL,
+    supports_benchmark_model,
 )
 
 from workbench.resource_admission import (
@@ -110,7 +111,7 @@ def check_evaluation_resources(
             identity,
         )
 
-    engine_supported = model == PRIMARY_MODEL
+    engine_supported = supports_benchmark_model(model)
 
     resource_ready = (
         benchmark["existing_profile_admitted"] is True

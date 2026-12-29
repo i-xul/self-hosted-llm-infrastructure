@@ -27,10 +27,13 @@ Implemented:
 - Interrupted-job recovery primitives.
 - Read-only JSON and Markdown benchmark reporting.
 
-The current execution engine supports non-thinking prompt jobs
-for the calibrated Qwen3.6 27B model.
+The execution engine supports non-thinking prompt and coding
+jobs for four explicitly supported model configurations.
 
-Other planned job types remain pending rather than being
+Coding acceptance, self-repair and cross-model repair are
+available through the unified evaluation pipeline.
+
+Unsupported job types remain pending rather than being
 silently reported as completed.
 
 ## Evaluation Profiles
@@ -118,9 +121,18 @@ resource estimates.
 Current resource measurements are estimates and are not a
 continuous hard runtime memory limit.
 
-The calibrated primary model is:
+The supported benchmark model configurations are:
 
-- Qwen3.6 27B Q4_K_M.
+- `qwen3.6:27b-q4_K_M`
+- `devstral-small-2:24b`
+- `qwen3-coder:30b-a3b-q4_K_M`
+- `qwen2.5-coder:32b-instruct-q4_K_M`
+
+Execution remains conditional on current resource admission,
+model identity and the supported workload configuration.
+
+An installed model is not automatically an admitted
+benchmark model.
 
 ## Reporting
 
@@ -199,18 +211,17 @@ infrastructure, including:
 - Resource-aware model selection.
 - Adaptive generation budgets.
 
-These components provide the foundation for future automated
-coding evaluation jobs.
+These components now support controlled coding evaluation,
+isolated acceptance testing and bounded repair workflows.
 
 ## Deferred Evaluation Categories
 
 Further implementation work includes:
 
-- Automated isolated coding acceptance execution.
 - Thinking-mode evaluation.
-- Additional model calibration and execution support.
-- Automated self-repair evaluation.
-- Cross-model repair evaluation.
+- Automatic execution support for further newly available models.
+- Complete live pipeline validation across supported models.
+- Improved interrupted repair recovery.
 - Real repository coding tasks.
 - Mutation testing.
 - Quality Gate integration.
@@ -264,3 +275,142 @@ full benchmark workloads.
 
 See [Automatic Model Resource Calibration](MODEL_RESOURCE_CALIBRATION.md)
 for architecture, safety rules, initial measurements and limitations.
+
+## Unified Evaluation Pipeline
+
+Implementation milestone: 2026-12-29.
+
+The unified pipeline connects checkpoint-based generation,
+coding candidate extraction, isolated Docker acceptance,
+self-repair, resource-aware alternative model selection
+and combined quality reporting.
+
+### Initial execution
+
+Example command:
+
+    python -m workbench.evaluation_pipeline --model qwen3.6:27b-q4_K_M --profile quick --output F:/AI/benchmarks/example-pipeline --run
+
+The same output directory can be reused to continue pending
+generation jobs without repeating completed jobs.
+
+The optional `--max-jobs` argument limits generation work
+within one invocation.
+
+### Coding tasks
+
+| Task | Acceptance tests |
+|---|---:|
+| Service configuration validation | 15 |
+| Multi-file service health report | 12 |
+| Service health summary | 6 |
+| Total fixture coverage | 33 |
+
+Coding candidates are preserved separately from task fixtures.
+Candidate identity is verified using SHA256 hashes or
+multi-file manifest hashes.
+
+### Source approval
+
+Generated source code must be reviewed before execution.
+
+The pipeline exports candidates for manual inspection.
+
+To authorize an initial candidate, invoke the pipeline with
+the same model, profile and output directory, using:
+
+    --approve JOB_ID=SHA256
+
+The approved candidate is executed using the restricted
+Docker acceptance runner.
+
+Generation and source approval are separate operations.
+
+### Self-repair and model routing
+
+An unsuccessful acceptance result can initiate a bounded
+repair workflow using:
+
+    --repair-job JOB_ID
+
+The pipeline first evaluates a self-repair attempt and can
+subsequently select an eligible alternative model.
+
+Resource admission is checked before alternative generation.
+
+A repaired candidate requires separate source approval:
+
+    --approve-repair REPAIR_ID=SHA256
+
+Successful acceptance prevents unnecessary further repair.
+
+Original results, repair lineage and acceptance evidence
+are preserved.
+
+The current pipeline does not provide fully autonomous
+recovery from every interrupted repair operation.
+
+### Quality reporting
+
+Combined reports distinguish live model generations from
+simulated inference.
+
+Initial generation, self-repair and cross-model repair
+results are reported separately.
+
+A completed response or syntactically valid candidate is
+not automatically classified as a correct answer.
+
+Natural-language quality still requires manual evaluation.
+
+### Live coding validation
+
+Qwen3.6 27B was evaluated using actual local model inference
+and subsequent isolated Docker acceptance.
+
+| Task | Acceptance results |
+|---|---:|
+| Service configuration validation | 15/15 |
+| Multi-file service health report | 12/12 |
+| Total | 27/27 |
+
+These results cover two coding tasks and do not establish
+general software engineering reliability.
+
+### Integrated repair validation
+
+The end-to-end repair pipeline was validated using simulated
+model responses and real Docker acceptance testing.
+
+| Stage | Result |
+|---|---|
+| Initial acceptance | 3/15 |
+| Self-repair | Invalid candidate detected |
+| Alternative model routing | Successful |
+| Repaired acceptance | 15/15 |
+| Explicit source approval | Preserved |
+| Original checkpoint | Preserved |
+| Additional generation after acceptance | Prevented |
+| Simulated generations | 6 |
+| New real inference requests | 0 |
+| Cloud API requests | 0 |
+
+The repair simulation validates orchestration behavior,
+not the actual repair quality of the named language models.
+
+### Regression validation
+
+The complete project regression suite contained 496 passing
+automated tests at this implementation milestone.
+
+### Remaining limitations
+
+- Execution support currently covers four model configurations.
+- Thinking-mode execution remains incomplete.
+- The full profile is not yet a completely automated quality evaluation.
+- Manual source approval remains mandatory.
+- Complete live end-to-end repair validation is still required.
+- Repository-level mutation testing and Quality Gate integration
+  remain separate development objectives.
+- No paid cloud API integration is required or enabled by
+  this workflow.

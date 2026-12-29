@@ -311,6 +311,21 @@ The project includes a checkpoint-based local evaluation suite
 with configurable benchmark profiles, resource-aware execution
 and automatic JSON and Markdown reporting.
 
+The unified evaluation pipeline additionally supports:
+
+* Four resource-aware larger language model configurations.
+* Isolated single-file and multi-file coding evaluation.
+* Explicit source review before Docker acceptance execution.
+* Bounded self-repair and cross-model repair routing.
+* Persistent benchmark results and repair lineage.
+* Separate reporting of live and simulated results.
+
+The pipeline is available through
+`python -m workbench.evaluation_pipeline`.
+
+Natural-language quality review and source approval remain
+explicit steps. Paid cloud API access is not required.
+
 See [Unified Model Evaluation](docs/UNIFIED_MODEL_EVALUATION.md)
 for current capabilities, usage, validation and planned extensions.
 
