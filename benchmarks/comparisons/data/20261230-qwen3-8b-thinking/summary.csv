@@ -1,0 +1,11 @@
+task,mode,runs,complete,thinking_observed,mean_tokens,mean_seconds,mean_tokens_per_second
+reasoning-constraints,off,3,3,0,274,41.237,89.99
+reasoning-constraints,on,3,3,3,482,39.603,89.05
+reasoning-logic,off,3,3,0,382,41.668,89.78
+reasoning-logic,on,3,0,3,2048,57.752,87.37
+reasoning,off,3,3,0,283,40.36,89.88
+reasoning,on,3,3,3,781,43.025,88.85
+reasoning-troubleshooting,off,3,3,0,176,39.573,89.35
+reasoning-troubleshooting,on,3,0,3,2048,58.069,86.6
+ALL,off,12,12,0,278.75,40.709,89.75
+ALL,on,12,6,12,1339.75,49.612,87.97

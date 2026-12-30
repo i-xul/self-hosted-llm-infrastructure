@@ -381,3 +381,20 @@ service configuration validation task.
 
 - [Dynamic evaluation documentation](DYNAMIC_MODEL_EVALUATION.md)
 - [Unified evaluation report](../benchmarks/comparisons/qwen3-8b-unified-evaluation.md)
+
+## Profile Reporting and Thinking Qualification
+
+Profile-aware reports distinguish pending, completed, failed and
+skipped jobs, and preserve acceptance and self-repair evidence.
+
+Thinking-enabled Full evaluations require an explicitly requested
+execution mode, verified capability metadata and a separate
+resource calibration registry. Thinking-disabled tokenizer
+qualification is not reused as thinking-enabled token evidence.
+
+Unsupported thinking capabilities are recorded as conditional skips.
+
+The diagnostic Qwen3 8B experiment completed 12/12 answers with
+thinking disabled and 6/12 with thinking enabled.
+
+See the [detailed report](../benchmarks/comparisons/qwen3-8b-thinking-full-profile.md).

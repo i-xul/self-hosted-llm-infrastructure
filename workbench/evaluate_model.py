@@ -88,6 +88,13 @@ def main():
         help="Select one supported coding case.",
     )
 
+    parser.add_argument("--include-thinking", action="store_true",
+                        help="Enable capability-checked Full thinking jobs.")
+    parser.add_argument("--thinking-only", action="store_true",
+                        help="Run only Full thinking jobs, using the same checkpoint policy.")
+    parser.add_argument("--thinking-registry", type=Path,
+                        help="Separate thinking-on workload calibration registry.")
+
     parser.add_argument("--max-jobs", type=int, default=1)
 
     parser.add_argument("--time-budget-minutes", type=float)
@@ -103,6 +110,12 @@ def main():
     parser.add_argument("--tokenizer-model-root", type=Path)
 
     args = parser.parse_args()
+
+    if args.include_thinking or args.thinking_only or args.thinking_registry is not None:
+        if not args.run or args.profile != "full":
+            parser.error("Thinking execution requires --run --profile full.")
+        if args.thinking_only and args.coding_only:
+            parser.error("--thinking-only cannot be combined with --coding-only.")
 
     tokenizer_options = (
         args.tokenizer_report,
@@ -204,6 +217,10 @@ def main():
             **({"coding_only": True} if args.coding_only else {}),
             **({"coding_case": args.coding_case} if args.coding_case else {}),
             time_budget_minutes=args.time_budget_minutes,
+            **({"include_thinking": True} if args.include_thinking else {}),
+            **({"thinking_only": True} if args.thinking_only else {}),
+            **({"thinking_registry": args.thinking_registry}
+               if args.thinking_registry is not None else {}),
             **(
                 {"tokenizer_qualification": qualification}
                 if qualification is not None else {}

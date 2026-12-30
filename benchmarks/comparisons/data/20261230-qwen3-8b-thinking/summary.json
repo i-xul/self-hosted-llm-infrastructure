@@ -1,0 +1,102 @@
+[
+  {
+    "task": "reasoning-constraints",
+    "mode": "off",
+    "runs": 3,
+    "complete": 3,
+    "thinking_observed": 0,
+    "mean_tokens": 274,
+    "mean_seconds": 41.237,
+    "mean_tokens_per_second": 89.99
+  },
+  {
+    "task": "reasoning-constraints",
+    "mode": "on",
+    "runs": 3,
+    "complete": 3,
+    "thinking_observed": 3,
+    "mean_tokens": 482,
+    "mean_seconds": 39.603,
+    "mean_tokens_per_second": 89.05
+  },
+  {
+    "task": "reasoning-logic",
+    "mode": "off",
+    "runs": 3,
+    "complete": 3,
+    "thinking_observed": 0,
+    "mean_tokens": 382,
+    "mean_seconds": 41.668,
+    "mean_tokens_per_second": 89.78
+  },
+  {
+    "task": "reasoning-logic",
+    "mode": "on",
+    "runs": 3,
+    "complete": 0,
+    "thinking_observed": 3,
+    "mean_tokens": 2048,
+    "mean_seconds": 57.752,
+    "mean_tokens_per_second": 87.37
+  },
+  {
+    "task": "reasoning",
+    "mode": "off",
+    "runs": 3,
+    "complete": 3,
+    "thinking_observed": 0,
+    "mean_tokens": 283,
+    "mean_seconds": 40.36,
+    "mean_tokens_per_second": 89.88
+  },
+  {
+    "task": "reasoning",
+    "mode": "on",
+    "runs": 3,
+    "complete": 3,
+    "thinking_observed": 3,
+    "mean_tokens": 781,
+    "mean_seconds": 43.025,
+    "mean_tokens_per_second": 88.85
+  },
+  {
+    "task": "reasoning-troubleshooting",
+    "mode": "off",
+    "runs": 3,
+    "complete": 3,
+    "thinking_observed": 0,
+    "mean_tokens": 176,
+    "mean_seconds": 39.573,
+    "mean_tokens_per_second": 89.35
+  },
+  {
+    "task": "reasoning-troubleshooting",
+    "mode": "on",
+    "runs": 3,
+    "complete": 0,
+    "thinking_observed": 3,
+    "mean_tokens": 2048,
+    "mean_seconds": 58.069,
+    "mean_tokens_per_second": 86.6
+  },
+  {
+    "task": "ALL",
+    "mode": "off",
+    "runs": 12,
+    "complete": 12,
+    "thinking_observed": 0,
+    "mean_tokens": 278.75,
+    "mean_seconds": 40.709,
+    "mean_tokens_per_second": 89.75
+  },
+  {
+    "task": "ALL",
+    "mode": "on",
+    "runs": 12,
+    "complete": 6,
+    "thinking_observed": 12,
+    "mean_tokens": 1339.75,
+    "mean_seconds": 49.612,
+    "mean_tokens_per_second": 87.97
+  }
+]

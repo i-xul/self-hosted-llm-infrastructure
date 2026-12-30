@@ -360,3 +360,17 @@ tokenizer accuracy and coding self-repair outcomes.
 
 Validation checkpoint: 573 automated tests passed on
 2026-12-29.
+
+## Profile Reporting and Thinking Evaluation
+
+The unified model evaluation suite supports Quick, Standard and
+Full profiles with persistent benchmark checkpoints.
+
+- Quick: 4 jobs.
+- Standard: 13 jobs.
+- Full: 51 planned jobs, including 12 conditional thinking jobs.
+
+Thinking execution requires explicit model capability validation
+and a separately measured workload resource profile.
+
+See the [Qwen3 8B thinking comparison](benchmarks/comparisons/qwen3-8b-thinking-full-profile.md).

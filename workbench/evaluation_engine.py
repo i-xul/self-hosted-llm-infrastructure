@@ -20,6 +20,7 @@ from workbench.evaluation_checkpoint import (
     initialize_checkpoint,
     read_job_results,
     recover_interrupted_jobs,
+    skip_unsupported_thinking_jobs,
 )
 from workbench.repository_model_profiles import PRIMARY_MODEL
 from workbench.resource_admission import (
@@ -85,10 +86,23 @@ def run_prompt_jobs(
     coding_case=None,
     workload_registry=None,
     tokenizer_qualification=None,
+    include_thinking=False,
+    thinking_only=False,
+    thinking_registry=None,
     identity=local_identity,
     generate=generate_guarded_profile_local,
 ):
     """Execute supported prompt jobs and persist every result."""
+
+    if type(include_thinking) is not bool or type(thinking_only) is not bool:
+        raise ValueError("Invalid thinking execution selector.")
+    thinking_enabled = (
+        include_thinking or thinking_only or thinking_registry is not None
+    )
+    if thinking_enabled and plan["profile"] != "full":
+        raise ValueError("Thinking comparison requires the Full profile.")
+    if thinking_only and coding_only:
+        raise ValueError("Thinking-only and coding-only are incompatible.")
 
     if type(max_jobs) is not int or max_jobs < 1:
         raise ValueError("max_jobs must be a positive integer.")
@@ -160,6 +174,13 @@ def run_prompt_jobs(
     ):
         raise ValueError("Dynamic profile identity mismatch.")
 
+    thinking_policy = None
+    if thinking_enabled:
+        from workbench.evaluation_thinking import resolve_thinking_policy
+        thinking_policy = resolve_thinking_policy(
+            model, model_identity, thinking_registry
+        )
+
     execution_plan = {
         **plan,
         "execution_engine": ENGINE_VERSION,
@@ -183,10 +204,17 @@ def run_prompt_jobs(
             "tokenizer_binding"
         ] = tokenizer_binding
 
+    if thinking_policy is not None:
+        execution_plan["execution_settings"]["thinking_policy"] = thinking_policy
+
     created = initialize_checkpoint(
         checkpoint,
         execution_plan,
     )
+
+    skipped_this_run = 0
+    if thinking_policy is not None and not thinking_policy["supports_thinking"]:
+        skipped_this_run = skip_unsupported_thinking_jobs(checkpoint, model_identity)
 
     cases = {
         case["id"]: case
@@ -196,7 +224,14 @@ def run_prompt_jobs(
     eligible = {
         job["job_id"]
         for job in plan["jobs"]
-        if not job["thinking"]
+        if (
+            (
+                job["thinking"]
+                and thinking_policy is not None
+                and thinking_policy["supports_thinking"]
+            )
+            or (not job["thinking"] and not thinking_only)
+        )
         and (
             (
                 coding_only
@@ -264,7 +299,18 @@ def run_prompt_jobs(
 
             generation_started = time.monotonic()
 
-            if dynamic_profile is not None:
+            if job["thinking"]:
+                from workbench.evaluation_dynamic_admission import generate_dynamic as generate_thinking
+                response = generate_thinking(
+                    thinking_registry,
+                    thinking_policy["workload_profile_sha256"],
+                    model,
+                    prompt,
+                    num_ctx=NUM_CTX,
+                    num_predict=NUM_PREDICT,
+                    thinking=True,
+                )
+            elif dynamic_profile is not None:
                 response = generate_dynamic(
                     workload_registry,
                     dynamic_profile_sha256,
@@ -313,7 +359,15 @@ def run_prompt_jobs(
                 "response": response,
             }
 
-            if dynamic_profile is not None:
+            if job["thinking"]:
+                result.update({
+                    "thinking_requested": True,
+                    "thinking_observed": bool(response.get("thinking", "").strip()),
+                    "workload_profile_sha256": thinking_policy["workload_profile_sha256"],
+                    "resource_profile_source": "workload_registry",
+                    "input_budget_method": thinking_policy["input_budget_method"],
+                })
+            elif dynamic_profile is not None:
                 result["workload_profile_sha256"] = (
                     dynamic_profile_sha256
                 )
@@ -369,6 +423,10 @@ def run_prompt_jobs(
         "checkpoint": str(checkpoint),
         "checkpoint_created": created,
         "executions_completed_this_run": executions,
+        **(
+            {"thinking_jobs_skipped_this_run": skipped_this_run}
+            if thinking_policy is not None else {}
+        ),
         "stop_reason": stop_reason,
         "error": error,
         "progress": checkpoint_summary(checkpoint),

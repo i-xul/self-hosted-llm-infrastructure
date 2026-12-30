@@ -134,6 +134,43 @@ def checkpoint_summary(path):
     }
 
 
+def skip_unsupported_thinking_jobs(path, model_identity):
+    """Mark only pending conditional thinking jobs using pinned capability evidence."""
+    with transaction(path) as database:
+        if database.execute(
+            "SELECT COUNT(*) FROM jobs WHERE status = 'running'"
+        ).fetchone()[0]:
+            raise RuntimeError("An unfinished job exists.")
+        plan = json.loads(database.execute(
+            "SELECT plan_json FROM metadata WHERE id = 1"
+        ).fetchone()[0])
+        policy = plan["execution_settings"].get("thinking_policy", {})
+        if (
+            plan["model_identity"] != model_identity
+            or policy.get("supports_thinking") is not False
+        ):
+            raise ValueError("Missing unsupported-thinking evidence.")
+
+        count = 0
+        for job in plan["jobs"]:
+            if not (job["thinking"] and job["conditional"]):
+                continue
+            result = {
+                "model": plan["model"],
+                "model_identity": model_identity,
+                "job": job,
+                "skip_reason": "model_does_not_support_thinking",
+                "supports_thinking": False,
+            }
+            cursor = database.execute(
+                "UPDATE jobs SET status = 'skipped', result_json = ? "
+                "WHERE job_id = ? AND status = 'pending'",
+                (canonical_json(result), job["job_id"]),
+            )
+            count += cursor.rowcount
+        return count
+
+
 def claim_next_job(path, *, eligible_job_ids=None):
     """Claim one pending job for sequential evaluation."""
 

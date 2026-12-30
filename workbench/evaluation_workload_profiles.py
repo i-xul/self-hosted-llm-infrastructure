@@ -58,6 +58,10 @@ def build_profile(evidence, identity):
     ):
         raise ValueError("Unqualified workload evidence.")
 
+    thinking = evidence.get("thinking", False)
+    if type(thinking) is not bool:
+        raise ValueError("Invalid calibration thinking mode.")
+
     model = evidence["model"]
 
     if (
@@ -104,6 +108,12 @@ def build_profile(evidence, identity):
     if response.get("model") != model:
         raise ValueError("Generation response model mismatch.")
 
+    if thinking and not (
+        isinstance(response.get("thinking"), str)
+        and response["thinking"].strip()
+    ):
+        raise ValueError("Thinking output not observed.")
+
     reasons = assess_measurement(response, measured)
 
     if reasons:
@@ -148,7 +158,7 @@ def build_profile(evidence, identity):
         "gpu_capacity_gib": baseline["gpu_capacity_gib"],
         "context": NUM_CTX,
         "generation_limit": NUM_PREDICT,
-        "thinking": False,
+        "thinking": thinking,
         "prompt_tokens": response["prompt_eval_count"],
         "generated_tokens": response["eval_count"],
         "sample_count": measured["sample_count"],

@@ -14,7 +14,9 @@ from workbench.resource_admission import (
 )
 
 
-def resolve_profile(registry_path, model):
+def resolve_profile(registry_path, model, *, thinking=False):
+    if type(thinking) is not bool:
+        raise ValueError("Invalid thinking mode.")
     registry = read_registry(registry_path)
 
     matches = [
@@ -31,7 +33,7 @@ def resolve_profile(registry_path, model):
     if (
         profile["qualification"] != "benchmark_workload_candidate"
         or profile["production_authorized"] is not False
-        or profile["thinking"] is not False
+        or profile["thinking"] is not thinking
     ):
         raise ValueError("Invalid benchmark profile qualification.")
 
@@ -48,12 +50,25 @@ def generate_dynamic(
     num_predict,
     tokenizer_qualification=None,
     expected_tokenizer_binding=None,
+    thinking=False,
 ):
     """Check current identity and resources before local inference."""
 
     try:
-        record = resolve_profile(registry_path, model)
+        if type(thinking) is not bool:
+            raise ValueError("Invalid thinking mode.")
+        if thinking and (
+            tokenizer_qualification is not None
+            or expected_tokenizer_binding is not None
+        ):
+            raise ValueError("Thinking-on tokenizer qualification unavailable.")
+
+        record = resolve_profile(
+            registry_path, model, **({"thinking": True} if thinking else {})
+        )
         profile = record["profile"]
+        if profile["thinking"] is not thinking:
+            raise ValueError("Workload mode mismatch.")
 
         if digest_json(profile) != expected_profile_sha256:
             raise ValueError("Workload profile changed.")
@@ -137,6 +152,8 @@ def generate_dynamic(
 
         if "completion" not in fixture["capabilities"]:
             raise ValueError("Model completion capability unavailable.")
+        if thinking and "thinking" not in fixture["capabilities"]:
+            raise ValueError("Model thinking capability unavailable.")
 
         snapshot = read_snapshot()
 
@@ -178,7 +195,7 @@ def generate_dynamic(
     }
 
     if "thinking" in fixture["capabilities"]:
-        payload["think"] = False
+        payload["think"] = thinking
 
     result = request_local_generation(payload)
 
@@ -186,6 +203,15 @@ def generate_dynamic(
 
     if type(tokens) is not int or not 0 <= tokens <= num_predict:
         raise RuntimeError("Unexpected generated token count.")
+
+    if thinking:
+        actual = result.get("prompt_eval_count")
+        if type(actual) is not int or not 0 < actual <= input_bound:
+            raise RuntimeError("Thinking prompt token budget exceeded or unknown.")
+        if actual + tokens > num_ctx:
+            raise RuntimeError("Thinking context budget exceeded.")
+        if not isinstance(result.get("thinking", ""), str):
+            raise RuntimeError("Invalid thinking output.")
 
     if token_measurement is not None:
         actual = result.get("prompt_eval_count")

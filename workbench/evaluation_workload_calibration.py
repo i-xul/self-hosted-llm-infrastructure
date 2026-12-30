@@ -29,8 +29,12 @@ MIN_FREE_RAM_GIB = 3.0
 MIN_FREE_VRAM_GIB = 1.5
 
 
-def build_payload(fixture):
+def build_payload(fixture, *, thinking=False):
     """Build a substantial structured-data transformation task."""
+    if type(thinking) is not bool:
+        raise ValueError("Invalid thinking mode.")
+    if thinking and "thinking" not in (fixture.get("capabilities") or []):
+        raise ValueError("Thinking capability unavailable.")
 
     services = (
         "web", "database", "backup", "monitoring",
@@ -86,7 +90,7 @@ def build_payload(fixture):
     }
 
     if "thinking" in fixture["capabilities"]:
-        payload["think"] = False
+        payload["think"] = thinking
 
     return payload
 
@@ -150,19 +154,37 @@ def assess_measurement(response, measurements):
     return reasons
 
 
-def run_workload_calibration(model):
+def calibration_admission(metadata, model, snapshot, thinking):
+    decision = plan_model_onboarding(metadata, model, snapshot)
+    # An existing model can be measured in thinking mode only under
+    # its normal, non-spill resource admission. Sampling still applies.
+    if thinking and decision["existing_profile"]:
+        if (
+            decision["status"] == "existing_profile_ready"
+            and decision["existing_decision"]["admission_mode"] == "normal"
+        ):
+            decision = {
+                **decision,
+                "candidate_for_calibration": True,
+                "status": "workload_calibration_candidate",
+            }
+    return decision
+
+
+def run_workload_calibration(model, *, thinking=False):
     """Perform one explicitly selected local workload calibration."""
 
     metadata = collect_metadata(models=[model])
     fixture = verify_metadata(metadata)[0]
 
+    if type(thinking) is not bool:
+        raise ValueError("Invalid thinking mode.")
+    if thinking and fixture.get("supports_thinking") is not True:
+        raise ValueError("Thinking capability unavailable.")
+
     baseline = read_snapshot()
 
-    decision = plan_model_onboarding(
-        metadata,
-        model,
-        baseline,
-    )
+    decision = calibration_admission(metadata, model, baseline, thinking)
 
     result = {
         "version": VERSION,
@@ -179,6 +201,9 @@ def run_workload_calibration(model):
         "cloud_api_requests": 0,
     }
 
+    if thinking:
+        result["thinking"] = True
+
     if not decision["candidate_for_calibration"]:
         return result
 
@@ -191,11 +216,7 @@ def run_workload_calibration(model):
         ):
             raise RuntimeError("Model identity changed.")
 
-        latest = plan_model_onboarding(
-            fresh,
-            model,
-            read_snapshot(),
-        )
+        latest = calibration_admission(fresh, model, read_snapshot(), thinking)
 
         if not latest["candidate_for_calibration"]:
             raise RuntimeError("Final workload admission blocked.")
@@ -204,7 +225,7 @@ def run_workload_calibration(model):
 
         try:
             return request_local_generation(
-                build_payload(fixture)
+                build_payload(fixture, **({"thinking": True} if thinking else {}))
             )
         finally:
             time.sleep(RETENTION_WAIT_SECONDS)
@@ -268,6 +289,12 @@ def run_workload_calibration(model):
     reasons.extend(
         assess_measurement(response, measurements)
     )
+
+    if thinking and not (
+        isinstance(response.get("thinking"), str)
+        and response["thinking"].strip()
+    ):
+        reasons.append("Thinking output not observed.")
 
     result.update({
         "status": (

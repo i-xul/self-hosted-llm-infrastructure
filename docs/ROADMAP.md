@@ -324,3 +324,18 @@ Validation checkpoint: 2026-12-29
 - [ ] Evaluate larger models on practical repository tasks.
 
 See [Dynamic Model Evaluation](DYNAMIC_MODEL_EVALUATION.md).
+
+## Profile Reporting and Thinking Evaluation Milestone
+
+- [x] Standard and Full profile reporting
+- [x] Automatic thinking capability detection
+- [x] Separate thinking workload resource calibration
+- [x] Conditional Full-profile thinking execution
+- [x] Live Qwen3 8B thinking calibration
+- [x] Four-task thinking on/off comparison
+- [ ] Complete qualitative review of all final answers
+- [ ] Local-first software development pilot
+
+The next implementation milestone is a real repository development
+task performed by a local language model with independent acceptance
+tests, isolated execution and human approval.
