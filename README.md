@@ -374,3 +374,15 @@ Thinking execution requires explicit model capability validation
 and a separately measured workload resource profile.
 
 See the [Qwen3 8B thinking comparison](benchmarks/comparisons/qwen3-8b-thinking-full-profile.md).
+
+## Local-First Development Pilot
+
+The first locally generated development module implements
+cross-model evaluation report comparison.
+
+The approved implementation passed 43/43 acceptance tests.
+Repository integration added 40 permanent tests, bringing the
+complete regression suite to 651 passing tests.
+
+See [Local-First Development Pilot](docs/LOCAL_FIRST_PILOT.md)
+for the methodology, results, limitations and next steps.

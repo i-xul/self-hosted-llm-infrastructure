@@ -339,3 +339,26 @@ See [Dynamic Model Evaluation](DYNAMIC_MODEL_EVALUATION.md).
 The next implementation milestone is a real repository development
 task performed by a local language model with independent acceptance
 tests, isolated execution and human approval.
+
+# Local-First Development Pilot
+
+## Completed
+
+* [x] Define a real development task for the local model.
+* [x] Generate cross-model comparison module with Qwen3.6 27B.
+* [x] Execute isolated Docker acceptance tests.
+* [x] Evaluate local self-repair and externally guided repairs.
+* [x] Validate against real benchmark report data.
+* [x] Complete final quality gate with 43/43 passing tests.
+* [x] Integrate the accepted module into the Workbench.
+* [x] Expand permanent regression coverage to 651 tests.
+
+## Planned
+
+* [ ] Evaluate Devstral Small 2 24B on a new development task.
+* [ ] Compare practical development quality across local models.
+* [ ] Build a reusable Local-First Development CLI.
+* [ ] Automate controlled repair and evidence collection.
+* [ ] Evaluate a graphical interface after CLI stabilization.
+
+See [Local-First Development Pilot](LOCAL_FIRST_PILOT.md).
