@@ -352,13 +352,20 @@ tests, isolated execution and human approval.
 * [x] Complete final quality gate with 43/43 passing tests.
 * [x] Integrate the accepted module into the Workbench.
 * [x] Expand permanent regression coverage to 651 tests.
+* [x] Evaluate Devstral Small 2 24B on a new development task.
+* [x] Evaluate local self-repair and external hardening separately.
+* [x] Complete Pilot 2 acceptance with 19/19 passing tests.
+* [x] Integrate cross-model comparison CLI.
+* [x] Expand permanent regression coverage to 673 tests.
 
 ## Planned
 
-* [ ] Evaluate Devstral Small 2 24B on a new development task.
+* [ ] Evaluate Qwen3-Coder 30B-A3B on a real development task.
 * [ ] Compare practical development quality across local models.
 * [ ] Build a reusable Local-First Development CLI.
 * [ ] Automate controlled repair and evidence collection.
 * [ ] Evaluate a graphical interface after CLI stabilization.
 
 See [Local-First Development Pilot](LOCAL_FIRST_PILOT.md).
+
+See [Local-First Development Pilot 2](LOCAL_FIRST_PILOT_DEVSTRAL.md).

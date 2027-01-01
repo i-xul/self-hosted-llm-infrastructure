@@ -380,9 +380,24 @@ See the [Qwen3 8B thinking comparison](benchmarks/comparisons/qwen3-8b-thinking-
 The first locally generated development module implements
 cross-model evaluation report comparison.
 
-The approved implementation passed 43/43 acceptance tests.
-Repository integration added 40 permanent tests, bringing the
-complete regression suite to 651 passing tests.
+The first approved implementation passed 43/43 acceptance
+tests and added 40 permanent repository tests.
+
+The second pilot used Devstral Small 2 24B to implement
+the cross-model comparison CLI. Local self-repair achieved
+17/19, followed by externally assisted hardening to 19/19.
+
+Repository integration added 22 permanent tests, bringing
+the complete regression suite to 673 passing tests.
 
 See [Local-First Development Pilot](docs/LOCAL_FIRST_PILOT.md)
 for the methodology, results, limitations and next steps.
+
+### Cross-model comparison CLI
+
+Compare existing evaluation reports without generating new responses:
+
+    python -m workbench.evaluation_cross_model_cli --left left.json --right right.json --json-output comparison.json --markdown-output comparison.md
+
+See [Local-First Development Pilot 2](docs/LOCAL_FIRST_PILOT_DEVSTRAL.md)
+for the Devstral implementation, acceptance results and limitations.

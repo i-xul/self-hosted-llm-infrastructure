@@ -124,8 +124,9 @@ Import `compare_model_reports` from
 `workbench.evaluation_cross_model` and pass two compatible profile
 report dictionaries.
 
-The module currently provides a Python API. A dedicated comparison
-CLI is not part of this pilot.
+The first pilot implemented the Python API.
+The dedicated comparison CLI was added in the subsequent
+[Local-First Development Pilot 2](LOCAL_FIRST_PILOT_DEVSTRAL.md).
 
 Run the complete test suite from the repository root using:
 
@@ -151,7 +152,7 @@ No paid cloud API was used during this pilot.
 
 ## Next steps
 
-- Evaluate Devstral Small 2 24B on a new real development task.
+- Completed: Evaluate Devstral Small 2 24B on a new real development task.
 - Compare practical local development quality between models.
 - Build a reusable Local-First Development CLI.
 - Improve controlled repair and review workflows.
