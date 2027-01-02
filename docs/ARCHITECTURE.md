@@ -338,3 +338,30 @@ AMD Radeon RX 7800 XT
 The next architectural milestones are secure private-network access from other devices and further development of the interface, data and monitoring layers.
 
 A separate Linux or Raspberry Pi 5 interface node remains a possible future architecture rather than a requirement for the current deployment.
+
+## Validated Remote AI Workstation
+
+As of 2027-01-02, a separate Ubuntu Desktop workstation can
+execute PowerShell and Python workloads on the Windows
+compute node through SSH and SFTP.
+
+    Ubuntu Desktop
+        |
+        | SSH / SFTP
+        |
+    Windows PowerShell and Python
+        |
+    Resource Admission
+        |
+    Local Ollama API
+        |
+    GPU inference
+
+This is an additional execution path rather than a replacement
+for the existing Open WebUI interface.
+
+The remote inference pilot verified the Qwen3.6 27B model,
+a 4096-token context, GPU allocation and successful unloading.
+
+See [Remote AI Workstation](REMOTE_WORKSTATION.md) for the
+validated configuration, security boundaries and limitations.

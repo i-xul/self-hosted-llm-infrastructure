@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# AI-PS: SSH/SFTP-based Windows PowerShell execution.
+# Portable implementation derived from AI-PS v2.1.
+
+set -Eeuo pipefail
+
+if [[ -t 0 ]]; then
+    echo "Usage: ai-ps < script.ps1" >&2
+    exit 2
+fi
+
+HOST="${AI_PS_HOST:-ai-server}"
+WINDOWS_HOME="${AI_PS_WINDOWS_HOME:-}"
+
+if [[ ! "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
+    echo "FAIL: Invalid SSH alias." >&2
+    exit 2
+fi
+
+if [[ ! "$WINDOWS_HOME" =~ ^[a-zA-Z]:/[a-zA-Z0-9._/-]+$ ]]; then
+    echo "FAIL: Set AI_PS_WINDOWS_HOME to a Windows home path." >&2
+    exit 2
+fi
+
+WINDOWS_HOME="${WINDOWS_HOME%/}"
+
+case "/${WINDOWS_HOME#*/}/" in
+    */../*|*/./*)
+        echo "FAIL: Relative path components are not allowed." >&2
+        exit 2
+        ;;
+esac
+
+for dependency in ssh sftp mktemp cat; do
+    command -v "$dependency" >/dev/null
+done
+
+umask 077
+
+LOCAL_SCRIPT="$(mktemp)"
+REMOTE_CREATED=0
+REMOTE_NAME=""
+WINDOWS_PATH=""
+
+cleanup() {
+    local status=$?
+
+    trap - EXIT
+
+    rm -f "$LOCAL_SCRIPT"
+
+    if [[ "$REMOTE_CREATED" -eq 1 ]]; then
+        if ! printf 'rm "%s"\n' "$REMOTE_NAME" |
+            sftp -q -b - "$HOST" >/dev/null; then
+
+            echo "WARNING: Remote cleanup failed: $WINDOWS_PATH" >&2
+
+            if [[ "$status" -eq 0 ]]; then
+                status=1
+            fi
+        fi
+    fi
+
+    exit "$status"
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+REMOTE_NAME="ai-ps-$(cat /proc/sys/kernel/random/uuid).ps1"
+WINDOWS_PATH="$WINDOWS_HOME/$REMOTE_NAME"
+
+{
+    printf '\357\273\277'
+
+    cat <<'PS_PREFIX'
+$ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+PS_PREFIX
+
+    cat
+} > "$LOCAL_SCRIPT"
+
+SFTP_HOME="$(
+    printf 'pwd\n' |
+        sftp -q -b - "$HOST" |
+        tr -d '\r' |
+        sed -n 's/^Remote working directory: //p'
+)"
+
+if [[ "${SFTP_HOME,,}" != "/${WINDOWS_HOME,,}" ]]; then
+    echo "FAIL: Unexpected SFTP working directory." >&2
+    echo "Expected: /$WINDOWS_HOME" >&2
+    echo "Actual: $SFTP_HOME" >&2
+    exit 1
+fi
+
+if ! printf 'put "%s" "%s"\n' \
+    "$LOCAL_SCRIPT" "$REMOTE_NAME" |
+    sftp -q -b - "$HOST" >/dev/null; then
+
+    echo "FAIL: SFTP upload failed." >&2
+
+    printf 'rm "%s"\n' "$REMOTE_NAME" |
+        sftp -q -b - "$HOST" >/dev/null 2>&1 || true
+
+    exit 1
+fi
+
+REMOTE_CREATED=1
+
+ssh -T -o BatchMode=yes "$HOST" \
+    "powershell.exe -NoLogo -NoProfile -NonInteractive -File $WINDOWS_PATH"

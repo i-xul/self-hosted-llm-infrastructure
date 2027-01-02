@@ -144,3 +144,14 @@ The current environment provides:
 * Documented installation process
 
 The next development stage is to benchmark language models and expand the infrastructure beyond a single inference engine.
+
+## Remote Workstation Extension
+
+The Windows compute node supports remote PowerShell execution
+from Ubuntu through Windows OpenSSH Server.
+
+The AI-PS helper uses SFTP-based script transfer to avoid
+Windows command-line length restrictions.
+
+See [Remote AI Workstation](REMOTE_WORKSTATION.md) for SSH
+configuration, client installation and validation procedures.

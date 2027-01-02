@@ -131,3 +131,24 @@ The hardware architecture follows three main principles:
 3. Allow future expansion without redesigning the infrastructure.
 
 This approach keeps the project modular, scalable and suitable for long-term experimentation.
+
+## Remote Workstation Deployment
+
+The Ubuntu Desktop workstation now provides a validated
+remote administration and inference execution path.
+
+The Windows workstation remains responsible for model storage,
+resource admission and GPU inference.
+
+The current model directory remains on HDD storage.
+
+The remote Qwen3.6 27B pilot measured a model-loading duration
+of 200.406 seconds and a generation duration of 6.728 seconds.
+
+Storage throughput is a possible contributor to loading latency,
+but has not been isolated through controlled measurements.
+
+A future NVMe storage upgrade may be evaluated independently.
+No storage migration is currently required.
+
+See [Remote AI Workstation](REMOTE_WORKSTATION.md).

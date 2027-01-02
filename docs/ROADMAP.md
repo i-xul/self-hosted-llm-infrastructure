@@ -369,3 +369,38 @@ tests, isolated execution and human approval.
 See [Local-First Development Pilot](LOCAL_FIRST_PILOT.md).
 
 See [Local-First Development Pilot 2](LOCAL_FIRST_PILOT_DEVSTRAL.md).
+
+## Remote AI Workstation Integration
+
+Validation checkpoint: 2027-01-02.
+
+### Completed
+
+- [x] Inventory Ubuntu and Windows environments.
+- [x] Validate Windows OpenSSH Server.
+- [x] Establish SSH public-key authentication.
+- [x] Disable SSH password authentication.
+- [x] Restrict the SSH firewall rule to the private LAN.
+- [x] Configure and validate the Ubuntu SSH alias.
+- [x] Validate remote PowerShell and Python execution.
+- [x] Validate remote Workbench resource admission.
+- [x] Validate deployed AI-PS v2.1 large-script execution.
+- [x] Complete bounded remote Qwen3.6 27B inference.
+- [x] Verify GPU allocation and context length.
+- [x] Verify model unloading.
+- [x] Validate the portable repository AI-PS implementation.
+- [x] Document the validated remote workstation workflow.
+
+### Remaining work
+
+- [ ] Validate complete guarded Coding Workbench execution.
+- [ ] Review existing Ollama and Docker firewall rules.
+- [ ] Validate emergency SSH access from additional devices.
+- [ ] Evaluate interrupted remote execution recovery.
+- [ ] Evaluate remote editor integration.
+
+See [Remote AI Workstation](REMOTE_WORKSTATION.md).
+
+The next local-first development objective remains
+context-specific resource calibration and the Qwen3-Coder
+30B-A3B development pilot.

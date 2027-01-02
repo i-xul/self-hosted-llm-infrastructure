@@ -401,3 +401,18 @@ Compare existing evaluation reports without generating new responses:
 
 See [Local-First Development Pilot 2](docs/LOCAL_FIRST_PILOT_DEVSTRAL.md)
 for the Devstral implementation, acceptance results and limitations.
+
+## Remote AI Workstation
+
+The Linux-to-Windows remote inference workflow was validated
+on 2027-01-02 using SSH, SFTP and resource-aware local inference.
+
+Ubuntu provides the interactive workstation while Windows
+retains the GPU compute environment.
+
+The remote Qwen3.6 27B pilot passed resource admission,
+generation, GPU allocation, context verification and model
+unloading checks without cloud API calls.
+
+- [Remote AI Workstation](docs/REMOTE_WORKSTATION.md)
+- [Portable AI-PS helper](scripts/ai-ps)
